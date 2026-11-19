@@ -18,7 +18,10 @@ import 'core/services/notification_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const envFile = String.fromEnvironment('REM_ENV_FILE', defaultValue: 'app.env');
+  const envFile = String.fromEnvironment(
+    'REM_ENV_FILE',
+    defaultValue: 'app.env',
+  );
   await dotenv.load(fileName: envFile);
 
   try {
