@@ -18,7 +18,8 @@ import 'core/services/notification_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await dotenv.load(fileName: ".env");
+  const envFile = String.fromEnvironment('REM_ENV_FILE', defaultValue: 'app.env');
+  await dotenv.load(fileName: envFile);
 
   try {
     await Firebase.initializeApp(
