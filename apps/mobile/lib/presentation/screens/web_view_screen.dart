@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../theme/app_theme.dart';
 
 class WebViewScreen extends StatefulWidget {
   final String url;
@@ -116,29 +117,66 @@ class _WebViewScreenState extends State<WebViewScreen>
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: theme.colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
         title: Text(
           widget.title,
           style: theme.textTheme.titleMedium,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Navigator.pop(context),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: context.surfaceElevated,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              minimumSize: const Size(40, 40),
+              maximumSize: const Size(40, 40),
+            ),
+            icon: const Icon(CupertinoIcons.back, size: 20),
+            onPressed: () => Navigator.pop(context),
+          ),
         ),
         actions: [
-          RotationTransition(
-            turns: _refreshAnimationController,
-            child: IconButton(
-              icon: const Icon(CupertinoIcons.refresh),
-              onPressed: _onRefresh,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: RotationTransition(
+              turns: _refreshAnimationController,
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: context.surfaceElevated,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
+                ),
+                icon: const Icon(CupertinoIcons.refresh, size: 20),
+                onPressed: _onRefresh,
+              ),
             ),
           ),
-          IconButton(
-            icon: Icon(
-              _isDarkMode ? CupertinoIcons.moon_fill : CupertinoIcons.moon,
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: context.surfaceElevated,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                minimumSize: const Size(40, 40),
+                maximumSize: const Size(40, 40),
+              ),
+              icon: Icon(
+                _isDarkMode ? CupertinoIcons.moon_fill : CupertinoIcons.moon,
+                size: 20,
+              ),
+              onPressed: _toggleDarkMode,
             ),
-            onPressed: _toggleDarkMode,
           ),
         ],
       ),
@@ -149,10 +187,10 @@ class _WebViewScreenState extends State<WebViewScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       CupertinoIcons.exclamationmark_triangle,
                       size: 48,
-                      color: CupertinoColors.systemRed,
+                      color: context.textTertiary,
                     ),
                     const SizedBox(height: 16),
                     Text('Invalid URL', style: theme.textTheme.titleLarge),
@@ -172,11 +210,14 @@ class _WebViewScreenState extends State<WebViewScreen>
               children: [
                 WebViewWidget(controller: _controller),
                 if (_isLoading)
-                  const Positioned(
+                  Positioned(
                     top: 0,
                     left: 0,
                     right: 0,
-                    child: LinearProgressIndicator(),
+                    child: LinearProgressIndicator(
+                      color: context.accentText,
+                      backgroundColor: context.divider,
+                    ),
                   ),
               ],
             ),
