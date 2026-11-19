@@ -78,4 +78,4 @@ flutter:
   
   assets:
     - assets/images/
-    - .env
+    - app.env
