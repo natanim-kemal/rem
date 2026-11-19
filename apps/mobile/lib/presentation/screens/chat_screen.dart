@@ -248,9 +248,7 @@ class _MessageBubble extends StatelessWidget {
     final isUser = message.role == 'user';
     final isStreaming = message.status == 'streaming';
     final isFailed = message.status == 'failed';
-    final bubbleColor = isUser
-        ? context.primaryFill
-        : context.surfaceElevated;
+    final bubbleColor = isUser ? context.primaryFill : context.surfaceElevated;
     final textColor = isUser
         ? context.onPrimaryFill
         : theme.colorScheme.onSurface;
