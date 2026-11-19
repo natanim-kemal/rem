@@ -53,33 +53,6 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
         .toList();
   }
 
-  Color _getPriorityColor(String priority) {
-    switch (priority) {
-      case 'high':
-        return const Color(0xFF1A8A6E);
-      case 'medium':
-        return const Color(0xFF2FBF9A);
-      case 'low':
-        return const Color(0xFF7DDBC4);
-      default:
-        return const Color(0xFF2FBF9A);
-    }
-  }
-
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'read':
-        return const Color(0xFF34C759);
-      case 'in_progress':
-        return const Color(0xFFFF9500);
-      case 'archived':
-        return const Color(0xFF8E8E93);
-      case 'unread':
-      default:
-        return const Color(0xFF007AFF);
-    }
-  }
-
   IconData _getStatusIcon(String status) {
     switch (status) {
       case 'read':
@@ -104,20 +77,42 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     }
   }
 
-  Widget _buildTagsPreview() {
+  Widget _buildTagChips() {
     if (_tags.isEmpty) {
       return Text(
         'Add tags...',
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: context.textTertiary),
       );
     }
 
-    return Text(
-      _tags.take(3).join(', ') +
-          (_tags.length > 3 ? ' +${_tags.length - 3} more' : ''),
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: _tags.map((tag) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: context.surfaceElevated,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: context.divider),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(CupertinoIcons.tag, size: 14, color: context.textSecondary),
+              const SizedBox(width: 6),
+              Text(
+                tag,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: context.textSecondary),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -953,6 +948,12 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
         ? Colors.white
         : theme.colorScheme.onSurface;
 
+    final createdLabel = widget.item['createdAt'] != null
+        ? 'Added ${_formatDate(widget.item['createdAt'] as int)}'
+        : 'Added';
+    final metaLine =
+        '$createdLabel  ·  ${widget.item['estimatedReadTime'] ?? 0} min read';
+
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -1011,19 +1012,30 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                 style: IconButton.styleFrom(
                   backgroundColor: actionBackground,
                   foregroundColor: actionForeground,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
                 ),
-                icon: const Icon(CupertinoIcons.bubble_left),
+                icon: const Icon(CupertinoIcons.bubble_left, size: 20),
               ),
               IconButton(
                 onPressed: _toggleArchive,
                 style: IconButton.styleFrom(
                   backgroundColor: actionBackground,
                   foregroundColor: actionForeground,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
                 ),
                 icon: Icon(
                   _status == 'archived'
                       ? CupertinoIcons.archivebox_fill
                       : CupertinoIcons.archivebox,
+                  size: 20,
                 ),
               ),
               IconButton(
@@ -1031,8 +1043,13 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                 style: IconButton.styleFrom(
                   backgroundColor: actionBackground,
                   foregroundColor: actionForeground,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
                 ),
-                icon: const Icon(CupertinoIcons.share),
+                icon: const Icon(CupertinoIcons.share, size: 20),
               ),
               if (_isDeleting)
                 const Padding(
@@ -1045,8 +1062,13 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   style: IconButton.styleFrom(
                     backgroundColor: actionBackground,
                     foregroundColor: actionForeground,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    minimumSize: const Size(40, 40),
+                    maximumSize: const Size(40, 40),
                   ),
-                  icon: const Icon(CupertinoIcons.trash),
+                  icon: const Icon(CupertinoIcons.trash, size: 20),
                 ),
             ],
           ),
@@ -1059,67 +1081,69 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                     Text(
                       (widget.item['type'] as String? ?? '').toUpperCase(),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        letterSpacing: 1.5,
+                        color: context.textTertiary,
+                        letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const Spacer(),
                     GestureDetector(
                       onTap: _showEditPrioritySheet,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
+                          horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: _getPriorityColor(
-                            _priority,
-                          ).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
+                          color: context.surfaceElevated,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: context.divider),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: _getPriorityColor(_priority),
-                                shape: BoxShape.circle,
+                            if (_priority == 'high') ...[
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: context.accentText,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
+                              const SizedBox(width: 6),
+                            ],
                             Text(
                               _priority.toUpperCase(),
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: _getPriorityColor(_priority),
-                                fontWeight: FontWeight.w700,
+                                color: _priority == 'high'
+                                    ? context.accentText
+                                    : context.textSecondary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 4),
                             Icon(
                               CupertinoIcons.chevron_down,
                               size: 12,
-                              color: _getPriorityColor(_priority),
+                              color: context.textTertiary,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     GestureDetector(
                       onTap: _showStatusPicker,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
+                          horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: _getStatusColor(
-                            _status,
-                          ).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
+                          color: context.surfaceElevated,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: context.divider),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1127,21 +1151,25 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                             Icon(
                               _getStatusIcon(_status),
                               size: 14,
-                              color: _getStatusColor(_status),
+                              color: _status == 'read'
+                                  ? context.accentText
+                                  : context.textSecondary,
                             ),
                             const SizedBox(width: 6),
                             Text(
                               _getStatusLabel(_status).toUpperCase(),
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: _getStatusColor(_status),
-                                fontWeight: FontWeight.w700,
+                                color: _status == 'read'
+                                    ? context.accentText
+                                    : context.textSecondary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 4),
                             Icon(
                               CupertinoIcons.chevron_down,
                               size: 12,
-                              color: _getStatusColor(_status),
+                              color: context.textTertiary,
                             ),
                           ],
                         ),
@@ -1149,84 +1177,93 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Text(
                   widget.item['title'] ?? 'No Title',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 24),
-                _MetaRow(
-                  icon: CupertinoIcons.link,
-                  text: widget.item['url'] ?? '',
-                  onTap: () => _launchUrl(context),
-                  isLink: true,
-                ),
-                const SizedBox(height: 16),
-                _MetaRow(
-                  icon: CupertinoIcons.calendar,
-                  text:
-                      'Added ${widget.item['createdAt'] != null ? _formatDate(widget.item['createdAt'] as int) : ''}',
-                ),
-                const SizedBox(height: 16),
-                _MetaRow(
-                  icon: CupertinoIcons.time,
-                  text: '${widget.item['estimatedReadTime'] ?? 0} min read',
-                ),
+                const SizedBox(height: 12),
+                _MetaRow(icon: CupertinoIcons.calendar, text: metaLine),
+                if (url.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () => _launchUrl(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.surfaceElevated,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: context.divider),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.link,
+                            size: 14,
+                            color: context.textSecondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              url,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: context.textSecondary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 GestureDetector(
                   onTap: _showEditTagsSheet,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
-                    ),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: context.divider),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           CupertinoIcons.tag,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
+                          size: 16,
+                          color: context.textSecondary,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(child: _buildTagsPreview()),
+                        const SizedBox(width: 10),
+                        Expanded(child: _buildTagChips()),
                         Icon(
                           CupertinoIcons.chevron_right,
-                          size: 18,
-                          color: theme.colorScheme.onSurfaceVariant,
+                          size: 16,
+                          color: context.textTertiary,
                         ),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 32),
-                Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FilledButton.icon(
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
                         onPressed: () => _launchUrl(context),
                         icon: const Icon(CupertinoIcons.compass, size: 16),
-                        label: const Text(
-                          'Open Original',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(180, 40),
-                          backgroundColor: theme.colorScheme.primary,
-                          foregroundColor: theme.colorScheme.onPrimary,
-                        ),
+                        label: const Text('Open Original'),
                       ),
-                      const SizedBox(width: 12),
-                      FilledButton.icon(
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
                         onPressed: () {
                           _loadContent();
 
@@ -1246,24 +1283,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                         icon: const Icon(
                           CupertinoIcons.arrow_down_circle,
                           size: 16,
-                          color: Colors.black,
                         ),
-                        label: const Text(
-                          'Load Content',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(180, 40),
-                          backgroundColor: theme.colorScheme.primary,
-                          foregroundColor: theme.colorScheme.onPrimary,
-                        ),
+                        label: const Text('Load Content'),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 100),
               ]),
@@ -1336,19 +1360,13 @@ class _MetaRow extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 16, color: context.textTertiary),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: isLink
-                    ? AppTheme.accent
-                    : Theme.of(context).colorScheme.onSurface,
+                color: isLink ? context.primaryFill : context.textSecondary,
                 decoration: null,
               ),
               maxLines: 1,
