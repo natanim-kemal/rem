@@ -218,13 +218,17 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--text-tertiary);
       opacity: 0;
       flex: 0 0 6px;
     }
 
     .priority-btn.active .priority-indicator {
       opacity: 1;
+    }
+
+    .priority-btn[data-priority="high"].active .priority-indicator {
+      background: var(--accent);
     }
 
     .save-btn {
