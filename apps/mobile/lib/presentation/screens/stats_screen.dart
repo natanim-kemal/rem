@@ -705,7 +705,7 @@ class _DayBar extends StatelessWidget {
           width: 20,
           height: barHeight,
           decoration: BoxDecoration(
-            color: isToday ? AppTheme.accent : context.textTertiary,
+            color: isToday ? context.accentText : context.textTertiary,
             borderRadius: BorderRadius.circular(6),
           ),
         ),
@@ -715,7 +715,7 @@ class _DayBar extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
-            color: isToday ? AppTheme.accent : context.textSecondary,
+            color: isToday ? context.accentText : context.textSecondary,
           ),
         ),
       ],
