@@ -83,8 +83,9 @@ class FilterChips extends StatelessWidget {
                     filter,
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       color: isSelected
                           ? context.onPrimaryFill
                           : context.textSecondary,
