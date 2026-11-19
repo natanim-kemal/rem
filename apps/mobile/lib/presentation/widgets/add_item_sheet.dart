@@ -183,6 +183,15 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
     });
   }
 
+  Widget _label(String text) {
+    return Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.labelMedium?.copyWith(color: context.textSecondary),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -192,7 +201,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
       padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomPadding),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -214,12 +223,20 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Add Item', style: theme.textTheme.headlineSmall),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Icon(
-                    CupertinoIcons.xmark_circle_fill,
-                    color: context.textTertiary,
+                Text('Add item', style: theme.textTheme.titleLarge),
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(CupertinoIcons.xmark, size: 20),
+                    style: IconButton.styleFrom(
+                      backgroundColor: context.surfaceElevated,
+                      foregroundColor: context.textSecondary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -227,7 +244,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
             const SizedBox(height: 24),
 
             if (_selectedType == 'image') ...[
-              Text('Image', style: theme.textTheme.labelLarge),
+              _label('Image'),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _pickImage,
@@ -235,9 +252,9 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   height: 160,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    color: context.surfaceElevated,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: context.divider),
                     image: _selectedImage != null
                         ? DecorationImage(
                             image: FileImage(_selectedImage!),
@@ -251,15 +268,14 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                           children: [
                             Icon(
                               CupertinoIcons.camera,
-                              size: 32,
-                              color: theme.colorScheme.primary,
+                              size: 28,
+                              color: context.textSecondary,
                             ),
                             const SizedBox(height: 8),
                             Text(
                               'Tap to select image',
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w500,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: context.textSecondary,
                               ),
                             ),
                           ],
@@ -270,7 +286,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
             ] else ...[
               Row(
                 children: [
-                  Text('URL', style: theme.textTheme.labelLarge),
+                  _label('URL'),
                   if (_isLoadingMetadata) ...[
                     const SizedBox(width: 8),
                     const SizedBox(
@@ -292,30 +308,26 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   prefixIcon: Icon(
                     CupertinoIcons.link,
                     size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: context.textTertiary,
                   ),
-                  filled: true,
-                  fillColor: theme.colorScheme.surfaceContainerHighest,
                 ),
               ),
             ],
             const SizedBox(height: 20),
 
-            Text('Title (optional)', style: theme.textTheme.labelLarge),
+            _label('Title (optional)'),
             const SizedBox(height: 8),
             TextField(
               controller: _titleController,
-              decoration: InputDecoration(
-                hintText: 'Custom title...',
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest,
-              ),
+              decoration: const InputDecoration(hintText: 'Custom title...'),
             ),
             const SizedBox(height: 20),
 
-            Text('Type', style: theme.textTheme.labelLarge),
+            _label('Type'),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 _TypeChip(
                   icon: CupertinoIcons.link,
@@ -323,21 +335,18 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   isSelected: _selectedType == 'link',
                   onTap: () => setState(() => _selectedType = 'link'),
                 ),
-                const SizedBox(width: 8),
                 _TypeChip(
                   icon: CupertinoIcons.photo,
                   label: 'Image',
                   isSelected: _selectedType == 'image',
                   onTap: () => setState(() => _selectedType = 'image'),
                 ),
-                const SizedBox(width: 8),
                 _TypeChip(
                   icon: CupertinoIcons.play_circle,
                   label: 'Video',
                   isSelected: _selectedType == 'video',
                   onTap: () => setState(() => _selectedType = 'video'),
                 ),
-                const SizedBox(width: 8),
                 _TypeChip(
                   icon: CupertinoIcons.book,
                   label: 'Book',
@@ -348,35 +357,35 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
             ),
             const SizedBox(height: 20),
 
-            Text('Priority', style: theme.textTheme.labelLarge),
+            _label('Priority'),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 _PriorityChip(
-                  color: const Color(0xFF1A8A6E),
                   label: 'High',
                   isSelected: _selectedPriority == 'high',
+                  isHigh: true,
                   onTap: () => setState(() => _selectedPriority = 'high'),
                 ),
-                const SizedBox(width: 8),
                 _PriorityChip(
-                  color: const Color(0xFF2FBF9A),
                   label: 'Medium',
                   isSelected: _selectedPriority == 'medium',
+                  isHigh: false,
                   onTap: () => setState(() => _selectedPriority = 'medium'),
                 ),
-                const SizedBox(width: 8),
                 _PriorityChip(
-                  color: const Color(0xFF7DDBC4),
                   label: 'Low',
                   isSelected: _selectedPriority == 'low',
+                  isHigh: false,
                   onTap: () => setState(() => _selectedPriority = 'low'),
                 ),
               ],
             ),
             const SizedBox(height: 20),
 
-            Text('Tags', style: theme.textTheme.labelLarge),
+            _label('Tags'),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -395,26 +404,25 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                       prefixIcon: Icon(
                         CupertinoIcons.tag,
                         size: 20,
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: context.textTertiary,
                       ),
-                      filled: true,
-                      fillColor: theme.colorScheme.surfaceContainerHighest,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(10),
-                  onPressed: _addTag,
-                  child: const Icon(
-                    CupertinoIcons.add,
-                    color: Colors.white,
-                    size: 20,
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: IconButton(
+                    onPressed: _addTag,
+                    icon: const Icon(CupertinoIcons.add, size: 20),
+                    style: IconButton.styleFrom(
+                      backgroundColor: context.surfaceElevated,
+                      foregroundColor: context.primaryFill,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -427,14 +435,21 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                 children: _tags.map((tag) {
                   return Chip(
                     label: Text(tag),
-                    deleteIcon: const Icon(CupertinoIcons.xmark, size: 16),
+                    deleteIcon: const Icon(CupertinoIcons.xmark, size: 14),
                     onDeleted: () => _removeTag(tag),
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    side: BorderSide(color: theme.colorScheme.outline),
-                    labelStyle: TextStyle(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 14,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
                     ),
+                    backgroundColor: context.surfaceElevated,
+                    side: BorderSide(color: context.divider),
+                    labelStyle: theme.textTheme.bodySmall?.copyWith(
+                      color: context.textSecondary,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    visualDensity: VisualDensity.compact,
                   );
                 }).toList(),
               ),
@@ -443,18 +458,9 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
 
             SizedBox(
               width: double.infinity,
-              height: 50,
-              child: CupertinoButton(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
+              child: FilledButton(
                 onPressed: _saveItem,
-                child: const Text(
-                  'Save to Vault',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
+                child: const Text('Save to Vault'),
               ),
             ),
             const SizedBox(height: 8),
@@ -678,47 +684,50 @@ class _TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? theme.colorScheme.surfaceContainerHighest
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected
-                  ? theme.colorScheme.onSurface
-                  : theme.colorScheme.outline,
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? context.primaryFill : context.surfaceElevated,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isSelected ? context.primaryFill : context.divider,
+            width: 1,
           ),
-          child: Column(
-            children: [
-              Icon(
-                icon,
-                size: 20,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
                 color: isSelected
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant,
+                    ? context.onPrimaryFill.withValues(alpha: 0.15)
+                    : Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(8),
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected
-                      ? theme.colorScheme.onSurface
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
+              child: Icon(
+                icon,
+                size: 14,
+                color: isSelected
+                    ? context.onPrimaryFill
+                    : context.textSecondary,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: isSelected
+                    ? context.onPrimaryFill
+                    : context.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -726,58 +735,57 @@ class _TypeChip extends StatelessWidget {
 }
 
 class _PriorityChip extends StatelessWidget {
-  final Color color;
   final String label;
   final bool isSelected;
+  final bool isHigh;
   final VoidCallback onTap;
 
   const _PriorityChip({
-    required this.color,
     required this.label,
     required this.isSelected,
+    required this.isHigh,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? color.withValues(alpha: 0.15)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isSelected ? color : theme.colorScheme.outline,
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: isSelected ? context.primaryFill : context.surfaceElevated,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isSelected ? context.primaryFill : context.divider,
+            width: 1,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (isHigh) ...[
               Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  color: isSelected
-                      ? color
-                      : theme.colorScheme.onSurfaceVariant,
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: context.accentText,
+                  shape: BoxShape.circle,
                 ),
               ),
+              const SizedBox(width: 6),
             ],
-          ),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: isSelected
+                    ? context.onPrimaryFill
+                    : context.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
