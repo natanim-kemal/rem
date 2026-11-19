@@ -81,7 +81,7 @@ void _showStatusSnackBar(
                 height: 32,
                 decoration: BoxDecoration(
                   color: tileColor,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(icon, color: iconColor, size: 18),
               ),
@@ -102,7 +102,7 @@ void _showStatusSnackBar(
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: onAction,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(999),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
