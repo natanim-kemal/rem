@@ -76,31 +76,6 @@ class _StatsBody extends ConsumerStatefulWidget {
 class _StatsBodyState extends ConsumerState<_StatsBody> {
   String _selectedRange = '7days';
 
-  final List<String> _ranges = ['24hours', '7days', '30days', '365days'];
-
-  void _cycleRange() {
-    setState(() {
-      final currentIndex = _ranges.indexOf(_selectedRange);
-      final nextIndex = (currentIndex + 1) % _ranges.length;
-      _selectedRange = _ranges[nextIndex];
-    });
-  }
-
-  String get _rangeLabel {
-    switch (_selectedRange) {
-      case '24hours':
-        return 'Last 24 hours';
-      case '7days':
-        return 'Last 7 days';
-      case '30days':
-        return 'Last month';
-      case '365days':
-        return 'Last year';
-      default:
-        return 'Last 7 days';
-    }
-  }
-
   String get _chartTitle {
     switch (_selectedRange) {
       case '24hours':
@@ -200,13 +175,30 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
       return timestamp >= weekDays.first.millisecondsSinceEpoch;
     }).length;
 
+    final isYear = _selectedRange == '365days';
+    final Map<DateTime, int> chartData;
+    if (isYear) {
+      chartData = {};
+      for (final entry in savedByDay.entries) {
+        final month = DateTime(entry.key.year, entry.key.month);
+        chartData[month] = (chartData[month] ?? 0) + entry.value;
+      }
+    } else {
+      chartData = savedByDay;
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _HeaderRow(total: total, rangeLabel: _rangeLabel, onTap: _cycleRange),
+          Text('Stats', style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 16),
+          _RangeSelector(
+            selected: _selectedRange,
+            onSelected: (value) => setState(() => _selectedRange = value),
+          ),
+          const SizedBox(height: 24),
           _HeroCard(
             streak: streak,
             savedThisPeriod: savedByDay.values.fold<int>(0, (a, b) => a + b),
@@ -223,7 +215,6 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
                   icon: CupertinoIcons.time,
                   label: 'In Progress',
                   value: '${inProgressItems.length}',
-                  tone: const Color(0xFFC2853A),
                   onTap: () =>
                       _navigateToHomeWithFilter(context, ref, 'In Progress'),
                 ),
@@ -234,7 +225,6 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
                   icon: CupertinoIcons.checkmark_circle_fill,
                   label: 'Read',
                   value: '${readItems.length}',
-                  tone: const Color(0xFF3C8D7D),
                   onTap: () => _navigateToHomeWithFilter(context, ref, 'Read'),
                 ),
               ),
@@ -248,7 +238,6 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
                   icon: CupertinoIcons.circle,
                   label: 'Unread',
                   value: '${unreadItems.length}',
-                  tone: const Color(0xFF5B7DA5),
                   onTap: () =>
                       _navigateToHomeWithFilter(context, ref, 'Unread'),
                 ),
@@ -259,7 +248,6 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
                   icon: CupertinoIcons.archivebox,
                   label: 'Archived',
                   value: '${archivedItems.length}',
-                  tone: const Color(0xFF916E4D),
                   onTap: () =>
                       _navigateToHomeWithFilter(context, ref, 'Archived'),
                 ),
@@ -299,7 +287,11 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
           _SectionTitle(title: _chartTitle),
           const SizedBox(height: 12),
           _StatCard(
-            child: _WeekChart(savedByDay: savedByDay, now: now),
+            child: _WeekChart(
+              savedByDay: chartData,
+              now: now,
+              isMonthly: isYear,
+            ),
           ),
           const SizedBox(height: 20),
         ],
@@ -308,40 +300,54 @@ class _StatsBodyState extends ConsumerState<_StatsBody> {
   }
 }
 
-class _HeaderRow extends StatelessWidget {
-  final int total;
-  final String rangeLabel;
-  final VoidCallback onTap;
+class _RangeSelector extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onSelected;
 
-  const _HeaderRow({
-    required this.total,
-    required this.rangeLabel,
-    required this.onTap,
-  });
+  const _RangeSelector({required this.selected, required this.onSelected});
+
+  static const _options = [
+    ('24hours', '24h'),
+    ('7days', '7d'),
+    ('30days', '30d'),
+    ('365days', '1y'),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const SizedBox.shrink(),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: context.surfaceElevated,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              total == 0 ? 'Get started' : rangeLabel,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: context.surfaceElevated,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        children: _options.map((option) {
+          final isSelected = option.$1 == selected;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onSelected(option.$1),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isSelected ? context.primaryFill : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  option.$2,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: isSelected
+                        ? context.onPrimaryFill
+                        : context.textSecondary,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+          );
+        }).toList(),
+      ),
     );
   }
 }
@@ -364,16 +370,9 @@ class _HeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.accent.withValues(alpha: 0.18),
-            Theme.of(context).colorScheme.surface,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.divider.withValues(alpha: 0.6)),
+        border: Border.all(color: context.divider, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,36 +380,58 @@ class _HeroCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: AppTheme.accent.withValues(alpha: 0.2),
+                  color: context.surfaceElevated,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   CupertinoIcons.flame_fill,
-                  color: AppTheme.accent,
+                  size: 20,
+                  color: context.primaryFill,
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$streak day streak',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  Text(
-                    '$savedThisPeriod saved • $readThisPeriod read',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.textSecondary,
-                    ),
-                  ),
-                ],
+              Text(
+                'Reading streak',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: context.textSecondary),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '$streak',
+                style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                  fontSize: 48,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'days',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$savedThisPeriod saved • $readThisPeriod read',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
+          ),
+          const SizedBox(height: 20),
           _ProgressRow(label: 'Read rate', value: readRate),
         ],
       ),
@@ -433,14 +454,12 @@ class _MetricCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final Color tone;
   final VoidCallback? onTap;
 
   const _MetricCard({
     required this.icon,
     required this.label,
     required this.value,
-    required this.tone,
     this.onTap,
   });
 
@@ -452,8 +471,8 @@ class _MetricCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.divider.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: context.divider, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -462,10 +481,10 @@ class _MetricCard extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: tone.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                color: context.surfaceElevated,
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, size: 18, color: tone),
+              child: Icon(icon, size: 20, color: context.primaryFill),
             ),
             const SizedBox(height: 12),
             Text(
@@ -510,7 +529,7 @@ class _MetricChip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: AppTheme.accent),
+            Icon(icon, size: 16, color: context.textSecondary),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -566,7 +585,7 @@ class _ProgressRow extends StatelessWidget {
             value: value.isNaN ? 0 : value,
             minHeight: 8,
             backgroundColor: context.surfaceElevated,
-            valueColor: const AlwaysStoppedAnimation(AppTheme.accent),
+            valueColor: AlwaysStoppedAnimation(context.accentText),
           ),
         ),
       ],
@@ -577,8 +596,13 @@ class _ProgressRow extends StatelessWidget {
 class _WeekChart extends StatelessWidget {
   final Map<DateTime, int> savedByDay;
   final DateTime now;
+  final bool isMonthly;
 
-  const _WeekChart({required this.savedByDay, required this.now});
+  const _WeekChart({
+    required this.savedByDay,
+    required this.now,
+    this.isMonthly = false,
+  });
 
   String _getDayLabel(DateTime date, int totalDays) {
     if (totalDays <= 7) {
@@ -590,26 +614,35 @@ class _WeekChart extends StatelessWidget {
     }
   }
 
+  String _labelFor(DateTime date, int totalDays) {
+    return isMonthly ? _monthLabel(date.month) : _getDayLabel(date, totalDays);
+  }
+
+  bool _isCurrent(DateTime date) {
+    return isMonthly
+        ? date.year == now.year && date.month == now.month
+        : _dayKey(now) == date;
+  }
+
   @override
   Widget build(BuildContext context) {
     final maxValue = savedByDay.values.fold<int>(1, (a, b) => a > b ? a : b);
     final dayCount = savedByDay.length;
-    final isCompact = dayCount <= 7;
+    final compact = isMonthly || dayCount <= 7;
 
-    if (isCompact) {
+    if (compact) {
       return SizedBox(
         height: 140,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: savedByDay.entries.map((entry) {
-            final isToday = _dayKey(now) == entry.key;
             final heightFactor = maxValue == 0 ? 0.0 : entry.value / maxValue;
             return _DayBar(
-              day: _getDayLabel(entry.key, dayCount),
+              day: _labelFor(entry.key, dayCount),
               value: heightFactor,
               count: entry.value,
-              isToday: isToday,
+              isToday: _isCurrent(entry.key),
             );
           }).toList(),
         ),
@@ -624,15 +657,14 @@ class _WeekChart extends StatelessWidget {
         padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           final entry = savedByDay.entries.elementAt(index);
-          final isToday = _dayKey(now) == entry.key;
           final heightFactor = maxValue == 0 ? 0.0 : entry.value / maxValue;
           return Padding(
             padding: const EdgeInsets.only(right: 12),
             child: _DayBar(
-              day: _getDayLabel(entry.key, dayCount),
+              day: _labelFor(entry.key, dayCount),
               value: heightFactor,
               count: entry.value,
-              isToday: isToday,
+              isToday: _isCurrent(entry.key),
             ),
           );
         },
@@ -702,8 +734,8 @@ class _StatCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.divider.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.divider, width: 1),
       ),
       child: child,
     );
@@ -746,6 +778,24 @@ String _weekdayLabel(int weekday) {
     default:
       return '';
   }
+}
+
+String _monthLabel(int month) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return months[month - 1];
 }
 
 String _formatMinutes(int minutes) {
