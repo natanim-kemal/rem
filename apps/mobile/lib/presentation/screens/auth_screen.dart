@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clerk_flutter/clerk_flutter.dart';
@@ -53,7 +54,87 @@ class _BrandingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox.shrink();
+    return Column(
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            color: context.surfaceElevated,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.divider),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                CupertinoIcons.bookmark_fill,
+                size: 26,
+                color: context.primaryFill,
+              ),
+              Positioned(
+                right: 12,
+                top: 12,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: context.accentText,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: context.surfaceElevated,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: context.divider),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: context.accentText,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'PRIVATE BY DESIGN',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: context.textSecondary,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Your personal vault',
+          style: theme.textTheme.displaySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Save links, articles, and ideas.\nAsk questions about them later.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: context.textSecondary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
   }
 }
 
@@ -67,12 +148,9 @@ class _AuthCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF141414) : Colors.white,
+            color: context.surfaceElevated,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFE8E6E1),
-              width: 0.5,
-            ),
+            border: Border.all(color: context.divider, width: 0.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
