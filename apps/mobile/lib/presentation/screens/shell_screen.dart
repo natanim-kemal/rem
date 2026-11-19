@@ -218,8 +218,12 @@ class _FloatingNavBar extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Theme.of(context).colorScheme.surface.withValues(alpha: 0),
-                      Theme.of(context).colorScheme.surface.withValues(alpha: 0.85),
+                      Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0),
+                      Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.85),
                     ],
                   ),
                 ),
@@ -250,7 +254,10 @@ class _FloatingNavBar extends StatelessWidget {
                 child: SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 7,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -338,7 +345,9 @@ class _NavItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  color: isActive ? context.onPrimaryFill : context.textSecondary,
+                  color: isActive
+                      ? context.onPrimaryFill
+                      : context.textSecondary,
                 ),
               ),
             ],
