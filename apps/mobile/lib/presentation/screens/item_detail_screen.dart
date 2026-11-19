@@ -482,8 +482,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF1A8A6E),
+                    decoration: BoxDecoration(
+                      color: context.accentText,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -514,8 +514,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF2FBF9A),
+                    decoration: BoxDecoration(
+                      color: context.textTertiary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -546,8 +546,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF7DDBC4),
+                    decoration: BoxDecoration(
+                      color: context.textTertiary,
                       shape: BoxShape.circle,
                     ),
                   ),
