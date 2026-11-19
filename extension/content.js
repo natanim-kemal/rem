@@ -74,34 +74,83 @@
 
         const notification = document.createElement('div');
         notification.id = 'rem-notification';
-
-        const colors = type === 'success'
-            ? { bg: '#2FBF9A', text: '#0F0F0F' }
-            : { bg: '#1A8A6E', text: '#FFFFFF' };
+        notification.className = type === 'success' ? 'rem-toast rem-toast--success' : 'rem-toast rem-toast--error';
 
         notification.style.cssText = `
             position: fixed;
             top: 20px;
             right: 20px;
-            background: ${colors.bg};
-            color: ${colors.text};
+            display: flex;
+            align-items: center;
+            gap: 10px;
             padding: 12px 20px;
-            border-radius: 8px;
+            background: var(--rem-bg);
+            color: var(--rem-fg);
+            border: 1px solid var(--rem-border);
+            border-radius: 999px;
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 14px;
             font-weight: 500;
             z-index: 2147483647;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--rem-shadow);
             animation: rem-slide-in 0.3s ease;
             pointer-events: none;
         `;
 
-        notification.textContent = message;
+        const dot = document.createElement('span');
+        dot.className = 'rem-toast__dot';
+        const label = document.createElement('span');
+        label.textContent = message;
+        notification.appendChild(dot);
+        notification.appendChild(label);
 
         if (!document.getElementById('rem-styles')) {
             const styles = document.createElement('style');
             styles.id = 'rem-styles';
             styles.textContent = `
+                #rem-notification {
+                    --rem-bg: #F5F5F4;
+                    --rem-fg: #111111;
+                    --rem-border: #E2E2DE;
+                    --rem-accent: #12836B;
+                    --rem-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+                }
+                @media (prefers-color-scheme: dark) {
+                    #rem-notification {
+                        --rem-bg: #1E1E1E;
+                        --rem-fg: #F5F5F5;
+                        --rem-border: #2A2A2A;
+                        --rem-accent: #2FBF9A;
+                        --rem-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+                    }
+                }
+                .rem-toast__dot {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 18px;
+                    height: 18px;
+                    flex: 0 0 18px;
+                    border-radius: 50%;
+                    font-size: 11px;
+                    font-weight: 700;
+                    line-height: 1;
+                }
+                .rem-toast--success .rem-toast__dot {
+                    background: var(--rem-accent);
+                    color: #FFFFFF;
+                }
+                .rem-toast--success .rem-toast__dot::after {
+                    content: '\\2713';
+                }
+                .rem-toast--error .rem-toast__dot {
+                    background: var(--rem-bg);
+                    color: var(--rem-fg);
+                    border: 1px solid var(--rem-border);
+                }
+                .rem-toast--error .rem-toast__dot::after {
+                    content: '!';
+                }
                 @keyframes rem-slide-in {
                     from {
                         transform: translateX(100px);
