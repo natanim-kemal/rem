@@ -86,15 +86,11 @@ class ItemCard extends StatelessWidget {
     final cacheSize = (56 * MediaQuery.of(context).devicePixelRatio).round();
 
     Widget neutralThumb() => Container(
-          width: 56,
-          height: 56,
-          color: context.surfaceElevated,
-          child: Icon(
-            CupertinoIcons.photo,
-            size: 20,
-            color: context.textTertiary,
-          ),
-        );
+      width: 56,
+      height: 56,
+      color: context.surfaceElevated,
+      child: Icon(CupertinoIcons.photo, size: 20, color: context.textTertiary),
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -146,8 +142,9 @@ class ItemCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             title,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(height: 1.25),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(height: 1.25),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
