@@ -166,7 +166,7 @@ class ItemCard extends StatelessWidget {
               if (hasThumbnail) ...[
                 const SizedBox(width: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   child: isLocalThumbnail
                       ? Image.file(
                           File(thumbnailUrl!),
