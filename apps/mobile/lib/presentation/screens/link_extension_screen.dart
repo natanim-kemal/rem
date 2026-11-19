@@ -207,14 +207,16 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
                 number: 1,
                 icon: CupertinoIcons.compass,
                 title: 'Open the extension',
-                body: 'Click the rem icon in your browser and choose "Link Mobile App".',
+                body:
+                    'Click the rem icon in your browser and choose "Link Mobile App".',
               ),
               const SizedBox(height: 12),
               _StepCard(
                 number: 2,
                 icon: CupertinoIcons.number,
                 title: 'Enter the pairing code',
-                body: 'Copy the 8-character code from the extension and paste it below.',
+                body:
+                    'Copy the 8-character code from the extension and paste it below.',
               ),
               const SizedBox(height: 24),
               Container(
@@ -278,10 +280,7 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
               ),
               if (_linkedDevices.isNotEmpty) ...[
                 const SizedBox(height: 32),
-                Text(
-                  'Connected Devices',
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text('Connected Devices', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
@@ -328,9 +327,7 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
                         ),
                         title: Text(
                           'Revoke All Devices',
-                          style: TextStyle(
-                            color: theme.colorScheme.error,
-                          ),
+                          style: TextStyle(color: theme.colorScheme.error),
                         ),
                         onTap: _isRevoking ? null : _revokeAllDevices,
                       ),
