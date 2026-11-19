@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/database/database.dart';
 import '../../providers/chat_providers.dart';
+import '../theme/app_theme.dart';
 import '../widgets/confirmation_snackbar.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -126,6 +127,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
         surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: IconButton(
+            onPressed: () => Navigator.pop(context),
+            tooltip: 'Back',
+            style: IconButton.styleFrom(
+              backgroundColor: context.surfaceElevated,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              minimumSize: const Size(40, 40),
+              maximumSize: const Size(40, 40),
+            ),
+            icon: const Icon(CupertinoIcons.back, size: 20),
+          ),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -133,21 +151,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               widget.item['title'] ?? 'Chat',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium,
             ),
-            if (itemDeleted)
-              Text(
-                'Item deleted. History is still readable.',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.error,
+            const SizedBox(height: 2),
+            Row(
+              children: [
+                if (streamingNow)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    margin: const EdgeInsets.only(right: 6),
+                    decoration: BoxDecoration(
+                      color: context.accentText,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                Flexible(
+                  child: Text(
+                    itemDeleted
+                        ? 'Item deleted. History is still readable.'
+                        : 'Chat about this item',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: itemDeleted
+                          ? theme.colorScheme.error
+                          : context.textTertiary,
+                    ),
+                  ),
                 ),
-              ),
+              ],
+            ),
           ],
         ),
         actions: [
-          IconButton(
-            onPressed: _showModelsSheet,
-            tooltip: 'Models',
-            icon: const Icon(CupertinoIcons.slider_horizontal_3),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              onPressed: _showModelsSheet,
+              tooltip: 'Models',
+              style: IconButton.styleFrom(
+                backgroundColor: context.surfaceElevated,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                minimumSize: const Size(40, 40),
+                maximumSize: const Size(40, 40),
+              ),
+              icon: const Icon(CupertinoIcons.slider_horizontal_3, size: 20),
+            ),
           ),
         ],
       ),
@@ -197,10 +249,10 @@ class _MessageBubble extends StatelessWidget {
     final isStreaming = message.status == 'streaming';
     final isFailed = message.status == 'failed';
     final bubbleColor = isUser
-        ? theme.colorScheme.primary
-        : theme.colorScheme.surfaceContainerHighest;
+        ? context.primaryFill
+        : context.surfaceElevated;
     final textColor = isUser
-        ? theme.colorScheme.onPrimary
+        ? context.onPrimaryFill
         : theme.colorScheme.onSurface;
     final alignment = isUser
         ? CrossAxisAlignment.end
@@ -215,10 +267,11 @@ class _MessageBubble extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.78,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: bubbleColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
+              border: isUser ? null : Border.all(color: context.divider),
             ),
             child: isStreaming && message.content.isEmpty
                 ? const Padding(
@@ -342,20 +395,17 @@ class _InputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: theme.colorScheme.outline.withValues(alpha: 0.5),
-          ),
-        ),
+        border: Border(top: BorderSide(color: context.divider)),
       ),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+        padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(24),
+          color: context.surfaceElevated,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: context.divider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -364,9 +414,7 @@ class _InputBar extends StatelessWidget {
               child: CupertinoTextField(
                 controller: textController,
                 placeholder: 'Ask about this item...',
-                placeholderStyle: TextStyle(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                placeholderStyle: TextStyle(color: context.textTertiary),
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                   fontSize: 15,
@@ -389,8 +437,9 @@ class _InputBar extends StatelessWidget {
                 onPressed: onSend,
                 style: FilledButton.styleFrom(
                   shape: const CircleBorder(),
-                  padding: const EdgeInsets.all(12),
-                  minimumSize: const Size(0, 0),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
                 ),
                 child: const Icon(CupertinoIcons.paperplane, size: 18),
               )
@@ -398,12 +447,16 @@ class _InputBar extends StatelessWidget {
               IconButton(
                 onPressed: onStop,
                 style: IconButton.styleFrom(
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  backgroundColor: theme.colorScheme.surface,
+                  side: BorderSide(color: context.divider),
+                  shape: const CircleBorder(),
+                  minimumSize: const Size(40, 40),
+                  maximumSize: const Size(40, 40),
                 ),
                 icon: Icon(
                   CupertinoIcons.stop_circle,
-                  size: 22,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  size: 20,
+                  color: context.textSecondary,
                 ),
               ),
           ],
