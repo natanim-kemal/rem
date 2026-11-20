@@ -2,6 +2,12 @@
 
 > Living document for UI components and design decisions
 
+> **Document status — partially current (2026-11-20).** The design philosophy is accurate, but the
+> palette below is the original iOS-blue spec: the shipped app uses a teal accent
+> (`#2FBF9A`/`#12836B`) and DM Sans, with transparent dividers (see `app_theme.dart`). The bottom bar
+> has **4 tabs** (Home, Chat, Stats, You), not 5. The "Screens (To Be Implemented)" table is stale —
+> all screens exist; see [CURRENT-STATE.md](CURRENT-STATE.md) §8 for the actual tokens.
+
 ---
 
 ## Design Philosophy
@@ -14,27 +20,27 @@
 
 ### Color Palette: Monochromatic
 ```dart
-// Light Mode
+// Light Mode (app_theme.dart)
 background: #FFFFFF        // Pure white
-surface: #F5F5F7           // Apple gray
-surfaceElevated: #FFFFFF   // Cards
-textPrimary: #000000       // Black
-textSecondary: #86868B     // Gray
-textTertiary: #AEAEB2      // Light gray
-divider: #E5E5EA           // Separator
+surface: #FAFAF9
+surfaceElevated: #F4F4F2   // Cards
+textPrimary: #111111
+textSecondary: #666666
+textTertiary: #9A9A9A
+divider: transparent
 
 // Dark Mode
-background: #000000        // Pure black
-surface: #1C1C1E           // Elevated surface
-surfaceElevated: #2C2C2E   // Cards
-textPrimary: #FFFFFF       // White
-textSecondary: #8E8E93     // Gray
-textTertiary: #636366      // Dark gray
-divider: #38383A           // Separator
+background: #0B0B0B
+surface: #151515
+surfaceElevated: #1E1E1E
+textPrimary: #F5F5F5
+textSecondary: #9B9B9B
+textTertiary: #6B6B6B
+divider: transparent
 
 // Accent (minimal use)
-accent: #007AFF            // iOS blue (links, CTAs only)
-destructive: #FF3B30       // Delete actions only
+accent: #2FBF9A            // teal (accentOnLight: #12836B)
+destructive: #1A8A6E
 ```
 
 ### Rules
@@ -48,7 +54,7 @@ destructive: #FF3B30       // Delete actions only
 
 ## Typography
 
-### Font: SF Pro Display / Inter
+### Font: DM Sans (via google_fonts)
 ```dart
 // Hierarchy
 largeTitle: 34px / Bold
@@ -141,14 +147,15 @@ backChevronSize: 28px
 - Positioned above screen bottom with margin
 - Rounded corners (full radius / pill)
 
-**Tabs (5):**
+**Tabs (4):**
 | # | Page | Icon (outlined) | Icon (filled) |
 |---|------|-----------------|---------------|
 | 1 | Home | house | house.fill |
-| 2 | Search | magnifyingglass | magnifyingglass |
-| 3 | Add | plus.circle | plus.circle.fill |
-| 4 | Stats | chart.bar | chart.bar.fill |
-| 5 | Profile | person | person.fill |
+| 2 | Chat | bubble | bubble.fill |
+| 3 | Stats | chart.bar | chart.bar.fill |
+| 4 | You | person | person.fill |
+
+Add-item is a header action on Home, not a nav tab.
 
 **States:**
 - Active: Filled icon + accent color + label
@@ -315,16 +322,20 @@ thumbnailRadius: 8px
 
 ---
 
-## Screens (To Be Implemented)
+## Screens
+
+All listed screens exist in `presentation/screens/`; the design polish below is ongoing.
 
 | Screen | Status | Notes |
 |--------|--------|-------|
-| Home | � Needs redesign | Apply monochrome |
-| Add Item | ⬜ TODO | |
-| Item Detail | ⬜ TODO | |
-| Search | ⬜ TODO | |
-| Settings | ⬜ TODO | iOS Settings style |
-| Stats | ⬜ TODO | |
+| Home | Implemented | Item list, search, filters, swipe actions |
+| Add Item | Implemented | Bottom sheet (`add_item_sheet.dart`) |
+| Item Detail | Implemented | Webview + AI chat entry |
+| Chat | Implemented | Streaming AI chat + sessions |
+| Profile / Settings | Implemented | Preferences, notification history, export |
+| Stats | Implemented | Ranges, streaks, weekly chart |
+| Auth | Implemented | Clerk sign-in |
+| Extension pairing | Implemented | 8-character code flow |
 
 ---
 
