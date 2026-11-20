@@ -2,6 +2,13 @@
 
 > Technical architecture and system design for the rem application (Flutter + Convex)
 
+> **Document status — original design target (2026-02-03), largely aspirational.** Much of what is
+> described here was **not built**: the iOS/web clients, `go_router`, a `domain/` layer,
+> `@riverpod`-generated providers, freezed `Item` models, Gemini, realtime WebSocket subscriptions,
+> and PostHog/Sentry. The shipped architecture (Android-only, Drift-first, classic Riverpod, plain
+> HTTP to Convex, multi-provider chat) is documented in [CURRENT-STATE.md](CURRENT-STATE.md). Code
+> examples below are illustrations of the intended design, not existing files.
+
 ---
 
 ## 1. High-Level Architecture
@@ -12,17 +19,17 @@
 ├─────────────────────────────────────────────────────────────────┤
 │  ┌─────────────────────────────────────────────────────────┐    │
 │  │                    Flutter App                           │    │
-│  │            (iOS, Android, Web - Single Codebase)         │    │
+│  │                    (Android only)                        │    │
 │  └─────────────────────────┬───────────────────────────────┘    │
 │                            │                                     │
 │  ┌─────────────┐           │           ┌─────────────────────┐  │
-│  │   Web App   │           │           │ Browser Extension   │  │
-│  │  (Flutter)  │           │           │   (JS/Dart)         │  │
+│  │  Drift DB   │           │           │ Browser Extension   │  │
+│  │  (local)    │           │           │   (JS, MV3)         │  │
 │  └──────┬──────┘           │           └───────────┬─────────┘  │
 └─────────┼──────────────────┼───────────────────────┼────────────┘
           │                  │                       │
           └──────────────────┼───────────────────────┘
-                             │ HTTPS (REST/WebSocket)
+                             │ HTTPS (plain HTTP API)
                              ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                     CONVEX PLATFORM                              │
@@ -41,8 +48,8 @@
           ┌────────────────┼────────────────┐
           ▼                ▼                ▼
 ┌─────────────────┐ ┌─────────────┐ ┌────────────────┐
-│   Clerk Auth    │ │    FCM      │ │   Gemini API   │
-│ (Authentication)│ │(Push Notifs)│ │ (AI/Summaries) │
+│   Clerk Auth    │ │    FCM      │ │  LLM providers │
+│ (Authentication)│ │(Push Notifs)│ │ Groq/OR/Mistral│
 └─────────────────┘ └─────────────┘ └────────────────┘
 ```
 
@@ -54,34 +61,34 @@
 
 | Component | Choice | Rationale |
 |-----------|--------|-----------|
-| **Framework** | Flutter 3.x | Single codebase for iOS, Android, Web |
+| **Framework** | Flutter 3.x | Android app only; no iOS/web targets built |
 | **Language** | Dart | Type-safe, fast compilation, great DX |
-| **State Management** | Riverpod | Compile-safe, testable, scalable |
-| **Routing** | go_router | Declarative, deep-linking support |
-| **HTTP Client** | dio | Interceptors, retry, better than http |
-| **Local Storage** | flutter_secure_storage | Encrypted token storage |
-| **UI Components** | Material 3 + Custom | Modern, customizable |
+| **State Management** | Riverpod (classic providers) | Testable, scalable — `@riverpod` codegen planned, not used |
+| **Routing** | `PageView` + custom bottom bar | `go_router` is a declared but unused dependency |
+| **HTTP Client** | dio / http | Interceptors; `http` used in tests |
+| **Local Storage** | flutter_secure_storage + shared_preferences | Encrypted token storage |
+| **UI Components** | Material + custom iOS-inspired theme | DM Sans, teal accent |
 
 ### Backend (Convex + Offline)
 
 | Component | Choice | Rationale |
 |-----------|--------|-----------|
-| **Cloud Backend** | Convex | Real-time sync, TypeScript-first |
-| **Local Database** | Drift (SQLite) | Offline-first, fast queries |
-| **Sync Engine** | Custom (Drift ↔ Convex) | Conflict resolution |
-| **Authentication** | Clerk | 80+ OAuth providers |
-| **File Storage** | Convex Storage | Built-in, simple API |
-| **Scheduled Jobs** | Convex Cron | Native support |
+| **Cloud Backend** | Convex (plain HTTP API) | TypeScript-first; no realtime client in the app |
+| **Local Database** | Drift (SQLite) | Offline-first, fast queries, FTS5 |
+| **Sync Engine** | Custom (Drift ↔ Convex) | Last-write-wins conflict resolution |
+| **Authentication** | Clerk (`clerk_flutter` beta) | JWT template named `convex` |
+| **File Storage** | Local paths + Convex-stored metadata | No Convex file storage used |
+| **Scheduled Jobs** | Convex Cron | 30-minute notification cron |
 
 ### External Services
 
 | Service | Purpose | Provider |
 |---------|---------|----------|
 | **Push Notifications** | Reminders | Firebase Cloud Messaging |
-| **AI/ML** | Categorization, summaries | Google Gemini API |
-| **Voice Recognition** | "Hey rem" commands | Google Speech-to-Text / ML Kit |
-| **Analytics** | Usage tracking | PostHog / Firebase Analytics |
-| **Error Tracking** | Crash reporting | Sentry / Crashlytics |
+| **AI chat** | Streamed answers over saved content | 8 free models: Groq, OpenRouter, Mistral, SambaNova |
+| **Voice Recognition** | "Hey rem" commands | Planned — Google Speech-to-Text / ML Kit |
+| **Analytics** | Usage tracking | Planned — PostHog / Firebase Analytics |
+| **Error Tracking** | Crash reporting | Planned — Sentry / Crashlytics |
 
 ---
 
