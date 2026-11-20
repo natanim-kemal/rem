@@ -646,8 +646,6 @@ class ProfileScreen extends ConsumerWidget {
           ),
         );
 
-    final gender = ref.watch(profileGenderProvider);
-
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -673,16 +671,30 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.asset(
-                          gender == 'F'
-                              ? 'assets/images/female.png'
-                              : 'assets/images/male.png',
-                          width: 56,
-                          height: 56,
-                          fit: BoxFit.cover,
+                      Container(
+                        width: 56,
+                        height: 56,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: context.surfaceElevated,
+                          borderRadius: BorderRadius.circular(14),
                         ),
+                        child: (authState.imageUrl != null &&
+                                authState.imageUrl!.isNotEmpty)
+                            ? Image.network(
+                                authState.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  CupertinoIcons.person_crop_circle_fill,
+                                  size: 32,
+                                  color: context.textTertiary,
+                                ),
+                              )
+                            : Icon(
+                                CupertinoIcons.person_crop_circle_fill,
+                                size: 32,
+                                color: context.textTertiary,
+                              ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -702,43 +714,6 @@ class ProfileScreen extends ConsumerWidget {
                                   : 'Sync your data across devices',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: context.textSecondary),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.surfaceElevated,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: context.divider),
-                              ),
-                              child: DropdownButton<String>(
-                                value: gender,
-                                underline: const SizedBox.shrink(),
-                                dropdownColor: theme.colorScheme.surface,
-                                icon: Icon(
-                                  CupertinoIcons.chevron_down,
-                                  color: context.textTertiary,
-                                  size: 12,
-                                ),
-                                onChanged: (value) {
-                                  if (value == null) return;
-                                  ref
-                                      .read(profileGenderProvider.notifier)
-                                      .setGender(value);
-                                },
-                                items: const [
-                                  DropdownMenuItem(
-                                    value: 'M',
-                                    child: Text('M'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'F',
-                                    child: Text('F'),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         ),
