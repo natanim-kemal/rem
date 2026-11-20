@@ -11,12 +11,12 @@
   <style>
     :root {
       --bg: #FFFFFF;
-      --surface: #F5F5F4;
-      --surface-elevated: #EAEAE7;
+      --surface: #FAFAF9;
+      --surface-elevated: #F4F4F2;
       --text-primary: #111111;
       --text-secondary: #666666;
       --text-tertiary: #9A9A9A;
-      --divider: #E2E2DE;
+      --divider: transparent;
       --accent: #12836B;
       --btn-fill: #111111;
       --btn-text: #FFFFFF;
@@ -31,7 +31,7 @@
         --text-primary: #F5F5F5;
         --text-secondary: #9B9B9B;
         --text-tertiary: #6B6B6B;
-        --divider: #2A2A2A;
+        --divider: transparent;
         --accent: #2FBF9A;
         --btn-fill: #F5F5F5;
         --btn-text: #0B0B0B;
@@ -445,7 +445,7 @@
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid var(--divider);
+      border: 2px solid var(--surface-elevated);
       border-top-color: var(--btn-text);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
