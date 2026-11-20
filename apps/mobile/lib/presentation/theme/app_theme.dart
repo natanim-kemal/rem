@@ -7,12 +7,12 @@ class AppTheme {
   AppTheme._();
 
   static const _lightBackground = Color(0xFFFFFFFF);
-  static const _lightSurface = Color(0xFFF5F5F4);
-  static const _lightSurfaceElevated = Color(0xFFEAEAE7);
+  static const _lightSurface = Color(0xFFFAFAF9);
+  static const _lightSurfaceElevated = Color(0xFFF4F4F2);
   static const _lightTextPrimary = Color(0xFF111111);
   static const _lightTextSecondary = Color(0xFF666666);
   static const _lightTextTertiary = Color(0xFF9A9A9A);
-  static const _lightDivider = Color(0xFFE2E2DE);
+  static const _lightDivider = Color(0x00000000);
 
   static const _darkBackground = Color(0xFF0B0B0B);
   static const _darkSurface = Color(0xFF151515);
@@ -20,7 +20,7 @@ class AppTheme {
   static const _darkTextPrimary = Color(0xFFF5F5F5);
   static const _darkTextSecondary = Color(0xFF9B9B9B);
   static const _darkTextTertiary = Color(0xFF6B6B6B);
-  static const _darkDivider = Color(0xFF2A2A2A);
+  static const _darkDivider = Color(0x00000000);
 
   static const accent = Color(0xFF2FBF9A);
   static const accentOnLight = Color(0xFF12836B);
@@ -199,7 +199,7 @@ class AppTheme {
       style: FilledButton.styleFrom(
         backgroundColor: _darkTextPrimary,
         foregroundColor: _darkBackground,
-        minimumSize: const Size.fromHeight(50),
+        minimumSize: const Size(88, 50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
@@ -208,7 +208,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: _darkTextPrimary,
         side: const BorderSide(color: _darkDivider),
-        minimumSize: const Size.fromHeight(46),
+        minimumSize: const Size(88, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
@@ -312,7 +312,7 @@ class AppTheme {
       style: FilledButton.styleFrom(
         backgroundColor: _lightTextPrimary,
         foregroundColor: _lightBackground,
-        minimumSize: const Size.fromHeight(50),
+        minimumSize: const Size(88, 50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
@@ -321,7 +321,7 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: _lightTextPrimary,
         side: const BorderSide(color: _lightDivider),
-        minimumSize: const Size.fromHeight(46),
+        minimumSize: const Size(88, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
