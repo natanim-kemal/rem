@@ -679,7 +679,8 @@ class ProfileScreen extends ConsumerWidget {
                           color: context.surfaceElevated,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: (authState.imageUrl != null &&
+                        child:
+                            (authState.imageUrl != null &&
                                 authState.imageUrl!.isNotEmpty)
                             ? Image.network(
                                 authState.imageUrl!,
