@@ -452,7 +452,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: Row(
                   children: [
                     Image.asset(
-                      'assets/images/icon.png',
+                      'assets/images/rem_logo.png',
                       width: 30,
                       height: 30,
                     ),
@@ -466,17 +466,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     const SizedBox(width: 10),
                     GestureDetector(
                       onTap: _openAddItemSheet,
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: context.primaryFill,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
                         child: Icon(
                           CupertinoIcons.add,
-                          size: 22,
-                          color: context.onPrimaryFill,
+                          size: 26,
+                          color: context.primaryFill,
                         ),
                       ),
                     ),
