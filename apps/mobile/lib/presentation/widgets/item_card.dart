@@ -30,21 +30,6 @@ class ItemCard extends StatelessWidget {
     return path.startsWith('/') || path.startsWith('file://');
   }
 
-  IconData _getTypeIcon() {
-    switch (type) {
-      case 'image':
-        return CupertinoIcons.photo;
-      case 'video':
-        return CupertinoIcons.play_circle;
-      case 'book':
-        return CupertinoIcons.book;
-      case 'note':
-        return CupertinoIcons.doc_text;
-      default:
-        return CupertinoIcons.link;
-    }
-  }
-
   String _sourceLabel() {
     if (_isXSource(url)) return 'X';
     final trimmed = url.trim();
@@ -107,20 +92,6 @@ class ItemCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: context.surfaceElevated,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  _getTypeIcon(),
-                  size: 20,
-                  color: context.textSecondary,
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
