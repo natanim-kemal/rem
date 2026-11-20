@@ -55,10 +55,7 @@ class FilterChips extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: Colors.transparent,
-                  width: 1,
-                ),
+                border: Border.all(color: Colors.transparent, width: 1),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
