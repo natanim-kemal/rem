@@ -92,6 +92,7 @@ rem is designed to feel calm, not cluttered:
 
 ## Documentation
 
+- [Current State (start here)](docs/CURRENT-STATE.md) — what is actually implemented
 - [Product Requirements](docs/01-PRD.md)
 - [Architecture](docs/02-ARCHITECTURE.md)
 - [CI/CD Pipeline](docs/03-CICD.md)
