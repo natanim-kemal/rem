@@ -2,6 +2,12 @@
 
 > **Read Everything Minder** - Your intelligent content consumption vault
 
+> **Document status — original product brief (2026-02-03).** The MVP features in §3 are largely
+> shipped. Social sharing (§13), voice input (§14) and monetization (§11) are **future plans**, not
+> current behaviour. §6 lists Gemini as the AI provider; the shipped app uses multi-provider
+> streaming chat (Groq/OpenRouter/Mistral/SambaNova) instead. See [CURRENT-STATE.md](CURRENT-STATE.md)
+> for what actually exists.
+
 ---
 
 ## 1. Executive Summary
