@@ -41,7 +41,7 @@ class FilterChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = filters[index];
           final isSelected = filter == selected;
@@ -53,30 +53,24 @@ class FilterChips extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? context.primaryFill
-                    : context.surfaceElevated,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: isSelected ? context.primaryFill : context.divider,
+                  color: Colors.transparent,
                   width: 1,
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (isSelected)
-                    Container(
-                      width: 6,
-                      height: 6,
-                      margin: const EdgeInsets.only(right: 7),
-                      decoration: BoxDecoration(
-                        color: context.accentText,
-                        shape: BoxShape.circle,
-                      ),
-                    )
-                  else if (icon != null) ...[
-                    Icon(icon, size: 16, color: context.textSecondary),
+                  if (icon != null) ...[
+                    Icon(
+                      icon,
+                      size: 16,
+                      color: isSelected
+                          ? context.primaryFill
+                          : context.textSecondary,
+                    ),
                     const SizedBox(width: 6),
                   ],
                   Text(
@@ -84,10 +78,10 @@ class FilterChips extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: isSelected
-                          ? FontWeight.w600
+                          ? FontWeight.w700
                           : FontWeight.w500,
                       color: isSelected
-                          ? context.onPrimaryFill
+                          ? context.primaryFill
                           : context.textSecondary,
                     ),
                   ),
