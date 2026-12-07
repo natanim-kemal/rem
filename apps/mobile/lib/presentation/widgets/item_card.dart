@@ -7,7 +7,6 @@ import '../theme/app_theme.dart';
 class ItemCard extends StatelessWidget {
   final String title;
   final String url;
-  final String priority;
   final String type;
   final String? thumbnailUrl;
   final String? readTime;
@@ -18,7 +17,6 @@ class ItemCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.url,
-    required this.priority,
     required this.type,
     this.thumbnailUrl,
     this.readTime,
@@ -78,7 +76,6 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isHigh = priority.toLowerCase() == 'high';
     final metadata = <String>[_sourceLabel()];
     if (date != null && date!.isNotEmpty) metadata.add(date!);
     if (readTime != null && readTime!.isNotEmpty) metadata.add(readTime!);
@@ -117,31 +114,13 @@ class ItemCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: isHigh
-                                ? context.accentText
-                                : context.textTertiary,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleMedium?.copyWith(height: 1.25),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      title,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(height: 1.25),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 7),
                     Text(
