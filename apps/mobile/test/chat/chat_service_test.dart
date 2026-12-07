@@ -56,6 +56,7 @@ void main() {
     await service.sendMessage(
       conversationId: conversationId,
       itemId: 'item_1',
+      apiKey: 'key-1',
       text: 'Hello',
     );
 
@@ -80,6 +81,7 @@ void main() {
     await service.sendMessage(
       conversationId: conversationId,
       itemId: 'item_1',
+      apiKey: 'key-1',
       text: 'Hello',
     );
 
@@ -107,6 +109,7 @@ void main() {
     final sendFuture = service.sendMessage(
       conversationId: conversationId,
       itemId: 'item_1',
+      apiKey: 'key-1',
       text: 'Hello',
     );
 
@@ -137,6 +140,7 @@ void main() {
     await service.sendMessage(
       conversationId: conversationId,
       itemId: 'item_1',
+      apiKey: 'key-1',
       text: 'Hello',
     );
 
@@ -144,7 +148,11 @@ void main() {
     expect(before[1].status, 'complete');
 
     await db.updateMessage(before[1].id, content: 'boom', status: 'failed');
-    await service.retryLast(conversationId: conversationId, itemId: 'item_1');
+    await service.retryLast(
+      conversationId: conversationId,
+      itemId: 'item_1',
+      apiKey: 'key-1',
+    );
 
     final after = await db.getLastMessages(conversationId, limit: 10);
     expect(after.length, 2);
