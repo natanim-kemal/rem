@@ -1,3 +1,6 @@
+const CONVEX_URL = 'https://robust-tiger-419.convex.cloud';
+const CONVEX_SITE_URL = 'https://robust-tiger-419.convex.site';
+
 const CONFIG = {
     API_ENDPOINTS: {
         items: '/items',
@@ -224,14 +227,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 async function saveToRem(itemData) {
-    const storage = await chrome.storage.local.get(['authToken', 'convexUrl']);
+    const storage = await chrome.storage.local.get(['authToken']);
 
-    if (!storage.authToken || !storage.convexUrl) {
+    if (!storage.authToken) {
         throw new Error('Not authenticated. Please configure the extension.');
     }
 
     let authToken = await decryptToken(storage.authToken);
-    const convexUrl = storage.convexUrl;
 
     if (!authToken) {
         throw new Error('Not authenticated. Please sign in again.');
@@ -251,13 +253,13 @@ async function saveToRem(itemData) {
         if (payload[key] === undefined) delete payload[key];
     });
 
-    let response = await postItem(convexUrl, authToken, payload);
+    let response = await postItem(authToken, payload);
 
     if (response.status === 401) {
         const refreshed = await refreshTokenFromPairing();
         if (refreshed) {
             authToken = refreshed;
-            response = await postItem(convexUrl, authToken, payload);
+            response = await postItem(authToken, payload);
         }
     }
 
@@ -277,8 +279,8 @@ async function saveToRem(itemData) {
     return await response.json();
 }
 
-async function postItem(convexUrl, authToken, payload) {
-    return fetch(`${convexUrl}${CONFIG.API_ENDPOINTS.items}`, {
+async function postItem(authToken, payload) {
+    return fetch(`${CONVEX_SITE_URL}${CONFIG.API_ENDPOINTS.items}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -289,12 +291,12 @@ async function postItem(convexUrl, authToken, payload) {
 }
 
 async function refreshTokenFromPairing() {
-    const storage = await chrome.storage.local.get(['refreshSecret', 'convexUrl']);
+    const storage = await chrome.storage.local.get(['refreshSecret']);
 
-    if (!storage.refreshSecret || !storage.convexUrl) return null;
+    if (!storage.refreshSecret) return null;
 
     try {
-        const response = await fetch(`${storage.convexUrl}/api/query`, {
+        const response = await fetch(`${CONVEX_URL}/api/query`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

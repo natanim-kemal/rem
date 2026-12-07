@@ -11,7 +11,8 @@
         "alarms"
     ],
     "host_permissions": [
-        "https://*.convex.cloud/*"
+        "https://robust-tiger-419.convex.cloud/*",
+        "https://robust-tiger-419.convex.site/*"
     ],
     "content_security_policy": {
         "extension_pages": "script-src 'self'; object-src 'self';"

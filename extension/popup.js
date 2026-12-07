@@ -4,20 +4,16 @@ let authState = { token: null, convexUrl: null };
 let cryptoKey = null;
 
 const ENCRYPTION_KEY_NAME = 'rem_encryption_key';
+const CONVEX_URL = 'https://robust-tiger-419.convex.cloud';
 
 async function migrateFromSyncStorage() {
-    const syncStorage = await chrome.storage.sync.get(['authToken', 'convexUrl']);
-    const localStorage = await chrome.storage.local.get(['authToken', 'convexUrl']);
-    
+    const syncStorage = await chrome.storage.sync.get(['authToken']);
+    const localStorage = await chrome.storage.local.get(['authToken']);
+
     if (syncStorage.authToken && !localStorage.authToken) {
         const encryptedToken = await encryptToken(syncStorage.authToken);
         await chrome.storage.local.set({ authToken: encryptedToken });
         await chrome.storage.sync.remove(['authToken']);
-    }
-    
-    if (syncStorage.convexUrl && !localStorage.convexUrl) {
-        await chrome.storage.local.set({ convexUrl: syncStorage.convexUrl });
-        await chrome.storage.sync.remove(['convexUrl']);
     }
 }
 
@@ -96,7 +92,6 @@ async function decryptToken(encryptedToken) {
 const views = {
     main: document.getElementById('main-view'),
     auth: document.getElementById('auth-view'),
-    settings: document.getElementById('settings-view'),
     success: document.getElementById('success-view'),
     pairing: document.getElementById('pairing-view'),
 };
@@ -121,15 +116,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function initializeExtension() {
     await migrateFromSyncStorage();
     
-    const storage = await chrome.storage.local.get(['authToken', 'convexUrl']);
-    authState.convexUrl = storage.convexUrl || null;
+    const storage = await chrome.storage.local.get(['authToken']);
+    authState.convexUrl = CONVEX_URL;
     authState.token = storage.authToken ? await decryptToken(storage.authToken) : null;
-
-    if (!authState.convexUrl) {
-        showView('settings');
-        loadSettings();
-        return;
-    }
 
     if (!authState.token) {
         showView('auth');
@@ -187,8 +176,6 @@ async function verifyAuthToken() {
 }
 
 async function refreshTokenFromPairing() {
-    if (!authState.convexUrl) return null;
-
     const storage = await chrome.storage.local.get(['refreshSecret']);
 
     if (!storage.refreshSecret) return null;
@@ -446,20 +433,13 @@ function setupEventListeners() {
         document.getElementById('manual-url-input').focus();
     });
 
-    document.getElementById('open-settings')?.addEventListener('click', () => {
-        showView('settings');
-        loadSettings();
-    });
-
     document.getElementById('back-btn')?.addEventListener('click', () => {
-        if (authState.token && authState.convexUrl) {
+        if (authState.token) {
             showView('main');
         } else {
             showView('auth');
         }
     });
-
-    document.getElementById('save-settings-btn')?.addEventListener('click', saveSettings);
 
     document.getElementById('link-device-btn')?.addEventListener('click', startPairing);
 
@@ -472,42 +452,6 @@ function setupEventListeners() {
 function showView(viewName) {
     Object.values(views).forEach(view => view.classList.add('hidden'));
     views[viewName].classList.remove('hidden');
-}
-
-function loadSettings() {
-    const convexUrlInput = document.getElementById('convex-url');
-    if (convexUrlInput) convexUrlInput.value = authState.convexUrl || '';
-}
-
-async function saveSettings() {
-    const convexUrlInput = document.getElementById('convex-url');
-
-    if (!convexUrlInput) {
-        showToast('Settings form not loaded correctly');
-        return;
-    }
-
-    const convexUrl = convexUrlInput.value.trim();
-
-    if (!convexUrl) {
-        showToast('Please enter a Convex URL');
-        return;
-    }
-
-    try {
-        new URL(convexUrl);
-    } catch {
-        showToast('Please enter a valid Convex URL');
-        return;
-    }
-
-    await chrome.storage.local.set({
-        convexUrl: convexUrl,
-    });
-
-    authState.convexUrl = convexUrl;
-    
-    showView('auth');
 }
 
 async function saveItem() {
@@ -629,13 +573,6 @@ function generateCode() {
 }
 
 async function startPairing() {
-    if (!authState.convexUrl) {
-        showToast("Please set up Convex URL in Settings first.");
-        showView('settings');
-        loadSettings();
-        return;
-    }
-
     showView('pairing');
     
     currentPairingCode = generateCode();
@@ -646,11 +583,6 @@ async function startPairing() {
 }
 
 function startPolling() {
-    if (!authState.convexUrl) {
-        document.getElementById('pairing-status').textContent = 'Error: Convex URL not set.';
-        return;
-    }
-
     if (pairingInterval) clearInterval(pairingInterval);
     
     pairingInterval = setInterval(async () => {
@@ -693,8 +625,6 @@ function startPolling() {
 }
 
 async function claimAndSaveToken(code) {
-    if (!authState.convexUrl) return;
-
     const failLink = () => {
         document.getElementById('pairing-status').textContent = 'Link failed. Please re-link.';
         setTimeout(() => showView('auth'), 2000);
