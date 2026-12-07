@@ -48,9 +48,57 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  Future<({String apiKey, String? searchApiKey, String? searchProvider})?>
+  _resolveKeys() async {
+    final ChatModelCatalog? catalog;
+    try {
+      catalog = await ref.read(chatModelsProvider.future);
+    } catch (_) {
+      _showModelsSheet();
+      return null;
+    }
+    if (catalog == null) {
+      _showModelsSheet();
+      return null;
+    }
+    final keys = ref.read(apiKeysProvider);
+    final modelId = ref.read(modelSelectionProvider);
+    final id = modelId == null || modelId.isEmpty
+        ? catalog.defaultModelId
+        : modelId;
+    final provider = catalog.models
+        .where((model) => model.id == id)
+        .firstOrNull
+        ?.provider;
+    final apiKey = provider == null ? null : keys[provider];
+    if (apiKey == null || apiKey.isEmpty) {
+      _showModelsSheet();
+      return null;
+    }
+    String? searchApiKey;
+    String? searchProvider;
+    if (ref.read(webSearchProvider)) {
+      for (final name in const ['tavily', 'serper', 'exa']) {
+        final key = keys[name];
+        if (key != null && key.isNotEmpty) {
+          searchApiKey = key;
+          searchProvider = name;
+          break;
+        }
+      }
+    }
+    return (
+      apiKey: apiKey,
+      searchApiKey: searchApiKey,
+      searchProvider: searchProvider,
+    );
+  }
+
   Future<void> _send(Conversation conversation) async {
     final text = _input.text.trim();
     if (text.isEmpty) return;
+    final keys = await _resolveKeys();
+    if (keys == null) return;
     _input.clear();
     final modelId = ref.read(modelSelectionProvider);
     final webSearch = ref.read(webSearchProvider);
@@ -60,8 +108,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           conversationId: conversation.id,
           itemId: _serverItemId,
           text: text,
+          apiKey: keys.apiKey,
           modelId: modelId?.isEmpty == true ? null : modelId,
           webSearch: webSearch,
+          searchApiKey: keys.searchApiKey,
+          searchProvider: keys.searchProvider,
         );
   }
 
@@ -70,6 +121,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _retry(Conversation conversation) async {
+    final keys = await _resolveKeys();
+    if (keys == null) return;
     final modelId = ref.read(modelSelectionProvider);
     final webSearch = ref.read(webSearchProvider);
     await ref
@@ -77,8 +130,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         .retryLast(
           conversationId: conversation.id,
           itemId: _serverItemId,
+          apiKey: keys.apiKey,
           modelId: modelId?.isEmpty == true ? null : modelId,
           webSearch: webSearch,
+          searchApiKey: keys.searchApiKey,
+          searchProvider: keys.searchProvider,
         );
   }
 
@@ -467,6 +523,8 @@ class _InputBar extends StatelessWidget {
 class _ModelsSheet extends ConsumerWidget {
   const _ModelsSheet();
 
+  static const _searchProviders = ['tavily', 'serper', 'exa'];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -478,67 +536,142 @@ class _ModelsSheet extends ConsumerWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Models', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Flexible(
-              child: catalog == null
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: CupertinoActivityIndicator()),
-                    )
-                  : ListView(
-                      shrinkWrap: true,
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.7,
+          child: catalog == null
+              ? const Center(child: CupertinoActivityIndicator())
+              : ListView(
+                  children: [
+                    Text('Models', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Default'),
+                      trailing: selected == null || selected.isEmpty
+                          ? Icon(
+                              CupertinoIcons.check_mark,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            )
+                          : null,
+                      onTap: () =>
+                          ref.read(modelSelectionProvider.notifier).select(''),
+                    ),
+                    for (final provider in catalog.providers)
+                      _ProviderSection(
+                        provider: provider,
+                        models: catalog.models
+                            .where((m) => m.provider == provider.id)
+                            .toList(),
+                        selectedId: selected,
+                        onSelect: (id) => ref
+                            .read(modelSelectionProvider.notifier)
+                            .select(id),
+                      ),
+                    const Divider(height: 32),
+                    Text('API keys', style: theme.textTheme.titleMedium),
+                    Text(
+                      'Stored on this device only, never on the server.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final provider in catalog.providers)
+                      _KeyField(
+                        label: '${provider.label} key',
+                        storageKey: provider.id,
+                      ),
+                    const Divider(height: 32),
+                    Row(
                       children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Auto (default)'),
-                          trailing: selected == null || selected.isEmpty
-                              ? Icon(
-                                  CupertinoIcons.check_mark,
-                                  size: 18,
-                                  color: theme.colorScheme.primary,
-                                )
-                              : null,
-                          onTap: () => ref
-                              .read(modelSelectionProvider.notifier)
-                              .select(''),
-                        ),
-                        for (final provider in catalog.providers)
-                          _ProviderSection(
-                            provider: provider,
-                            models: catalog.models
-                                .where((m) => m.provider == provider.id)
-                                .toList(),
-                            selectedId: selected,
-                            onSelect: (id) => ref
-                                .read(modelSelectionProvider.notifier)
-                                .select(id),
+                        Expanded(
+                          child: Text(
+                            'Search the web',
+                            style: theme.textTheme.bodyLarge,
                           ),
+                        ),
+                        Switch(
+                          value: webSearch,
+                          onChanged: (value) =>
+                              ref.read(webSearchProvider.notifier).set(value),
+                        ),
                       ],
                     ),
-            ),
-            const Divider(height: 32),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Search the web',
-                    style: theme.textTheme.bodyLarge,
-                  ),
+                    if (webSearch) ...[
+                      Text(
+                        'Optional search key for one of these providers.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      for (final searchProvider in _searchProviders)
+                        _KeyField(
+                          label:
+                              '${searchProvider[0].toUpperCase()}${searchProvider.substring(1)} key',
+                          storageKey: searchProvider,
+                        ),
+                    ],
+                  ],
                 ),
-                Switch(
-                  value: webSearch,
-                  onChanged: (value) =>
-                      ref.read(webSearchProvider.notifier).set(value),
-                ),
-              ],
-            ),
-          ],
         ),
+      ),
+    );
+  }
+}
+
+class _KeyField extends ConsumerStatefulWidget {
+  final String label;
+  final String storageKey;
+
+  const _KeyField({required this.label, required this.storageKey});
+
+  @override
+  ConsumerState<_KeyField> createState() => _KeyFieldState();
+}
+
+class _KeyFieldState extends ConsumerState<_KeyField> {
+  late final TextEditingController _controller;
+  bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: ref.read(apiKeysProvider)[widget.storageKey] ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: _controller,
+        obscureText: _obscure,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          isDense: true,
+          border: const OutlineInputBorder(),
+          suffixIcon: IconButton(
+            icon: Icon(
+              _obscure ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+              size: 18,
+            ),
+            onPressed: () => setState(() => _obscure = !_obscure),
+          ),
+        ),
+        onSubmitted: (value) =>
+            ref.read(apiKeysProvider.notifier).setKey(widget.storageKey, value),
       ),
     );
   }
