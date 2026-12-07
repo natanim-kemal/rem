@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/config/app_config.dart';
 import '../core/services/chat_service.dart';
@@ -118,8 +121,13 @@ class ChatModelInfo {
 class ChatModelCatalog {
   final List<ChatProviderInfo> providers;
   final List<ChatModelInfo> models;
+  final String defaultModelId;
 
-  const ChatModelCatalog({required this.providers, required this.models});
+  const ChatModelCatalog({
+    required this.providers,
+    required this.models,
+    required this.defaultModelId,
+  });
 
   factory ChatModelCatalog.fromJson(Map<String, dynamic> json) {
     final providers = (json['providers'] as List<dynamic>? ?? const [])
@@ -128,7 +136,11 @@ class ChatModelCatalog {
     final models = (json['models'] as List<dynamic>? ?? const [])
         .map((e) => ChatModelInfo.fromJson(e as Map<String, dynamic>))
         .toList();
-    return ChatModelCatalog(providers: providers, models: models);
+    return ChatModelCatalog(
+      providers: providers,
+      models: models,
+      defaultModelId: json['defaultModelId'] as String? ?? '',
+    );
   }
 }
 
@@ -172,4 +184,43 @@ class WebSearchNotifier extends Notifier<bool> {
 
 final webSearchProvider = NotifierProvider<WebSearchNotifier, bool>(
   WebSearchNotifier.new,
+);
+
+class ApiKeysNotifier extends Notifier<Map<String, String>> {
+  static const _storage = FlutterSecureStorage();
+  static const _storageKey = 'chat_provider_api_keys';
+
+  @override
+  Map<String, String> build() {
+    _load();
+    return const <String, String>{};
+  }
+
+  Future<void> _load() async {
+    final raw = await _storage.read(key: _storageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      state = decoded.map(
+        (provider, value) => MapEntry(provider, value.toString()),
+      );
+    } catch (_) {
+      return;
+    }
+  }
+
+  Future<void> setKey(String provider, String value) async {
+    final next = Map<String, String>.from(state);
+    if (value.trim().isEmpty) {
+      next.remove(provider);
+    } else {
+      next[provider] = value.trim();
+    }
+    state = next;
+    await _storage.write(key: _storageKey, value: jsonEncode(next));
+  }
+}
+
+final apiKeysProvider = NotifierProvider<ApiKeysNotifier, Map<String, String>>(
+  ApiKeysNotifier.new,
 );
