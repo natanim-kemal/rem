@@ -17,8 +17,11 @@ class SyncStatusIndicator extends ConsumerWidget {
       initialData: syncEngine.currentStatus,
       builder: (context, snapshot) {
         final status = snapshot.data ?? SyncStatus.idle;
-        final synced = status == SyncStatus.idle;
-        final color = synced ? context.accentText : context.textSecondary;
+        final color = switch (status) {
+          SyncStatus.idle => context.accentText,
+          SyncStatus.error => Theme.of(context).colorScheme.error,
+          SyncStatus.syncing || SyncStatus.offline => context.textSecondary,
+        };
 
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
@@ -51,10 +54,10 @@ class SyncStatusIndicator extends ConsumerWidget {
   Widget _buildStatusIcon(SyncStatus status, Color color) {
     switch (status) {
       case SyncStatus.syncing:
-        return const SizedBox(
+        return SizedBox(
           width: 13,
           height: 13,
-          child: CupertinoActivityIndicator(radius: 6),
+          child: CupertinoActivityIndicator(radius: 6, color: color),
         );
       case SyncStatus.offline:
         return Icon(CupertinoIcons.wifi_slash, size: 14, color: color);
