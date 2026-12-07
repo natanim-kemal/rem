@@ -229,6 +229,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   height: 40,
                   child: IconButton(
                     onPressed: () => Navigator.pop(context),
+                    tooltip: 'Close',
                     icon: const Icon(CupertinoIcons.xmark, size: 20),
                     style: IconButton.styleFrom(
                       backgroundColor: context.surfaceElevated,
@@ -415,6 +416,7 @@ class _AddItemSheetState extends ConsumerState<AddItemSheet> {
                   height: 40,
                   child: IconButton(
                     onPressed: _addTag,
+                    tooltip: 'Add tag',
                     icon: const Icon(CupertinoIcons.add, size: 20),
                     style: IconButton.styleFrom(
                       backgroundColor: context.surfaceElevated,

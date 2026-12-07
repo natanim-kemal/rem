@@ -21,6 +21,8 @@ class AppTheme {
   static const _darkTextSecondary = Color(0xFF9B9B9B);
   static const _darkTextTertiary = Color(0xFF6B6B6B);
   static const _darkDivider = Color(0x00000000);
+  static const _darkError = Color(0xFFF2B8B5);
+  static const _lightError = Color(0xFFB3261E);
 
   static const accent = Color(0xFF2FBF9A);
   static const accentOnLight = Color(0xFF12836B);
@@ -136,7 +138,7 @@ class AppTheme {
       onSurfaceVariant: _darkTextSecondary,
       outline: _darkDivider,
       outlineVariant: _darkDivider,
-      error: _darkTextPrimary,
+      error: _darkError,
       onError: _darkBackground,
     ),
     textTheme: _buildTextTheme(ThemeData.dark().textTheme, _darkTextPrimary),
@@ -190,7 +192,7 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: _darkDivider),
+        borderSide: const BorderSide(color: _darkTextTertiary),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: const TextStyle(fontSize: 15, color: _darkTextTertiary),
@@ -227,7 +229,7 @@ class AppTheme {
           text: _darkTextPrimary,
           icon: _darkTextPrimary,
           lightweightText: _darkTextSecondary,
-          error: _darkTextPrimary,
+          error: _darkError,
           accent: _darkTextPrimary,
         ),
       ),
@@ -249,7 +251,7 @@ class AppTheme {
       onSurfaceVariant: _lightTextSecondary,
       outline: _lightDivider,
       outlineVariant: _lightDivider,
-      error: _lightTextPrimary,
+      error: _lightError,
       onError: _lightBackground,
     ),
     textTheme: _buildTextTheme(ThemeData.light().textTheme, _lightTextPrimary),
@@ -303,7 +305,7 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: _lightDivider),
+        borderSide: const BorderSide(color: _lightTextTertiary),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       hintStyle: const TextStyle(fontSize: 15, color: _lightTextTertiary),
@@ -340,7 +342,7 @@ class AppTheme {
           text: _lightTextPrimary,
           icon: _lightTextPrimary,
           lightweightText: _lightTextSecondary,
-          error: _lightTextPrimary,
+          error: _lightError,
           accent: _lightTextPrimary,
         ),
       ),

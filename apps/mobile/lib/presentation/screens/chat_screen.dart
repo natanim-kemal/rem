@@ -232,7 +232,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: itemDeleted
                           ? theme.colorScheme.error
-                          : context.textTertiary,
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -468,7 +468,9 @@ class _InputBar extends StatelessWidget {
               child: CupertinoTextField(
                 controller: textController,
                 placeholder: 'Ask about this item...',
-                placeholderStyle: TextStyle(color: context.textTertiary),
+                placeholderStyle: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
                   fontSize: 15,

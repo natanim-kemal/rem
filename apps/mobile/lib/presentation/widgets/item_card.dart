@@ -7,7 +7,6 @@ import '../theme/app_theme.dart';
 class ItemCard extends StatelessWidget {
   final String title;
   final String url;
-  final String priority;
   final String type;
   final String? thumbnailUrl;
   final String? readTime;
@@ -18,7 +17,6 @@ class ItemCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.url,
-    required this.priority,
     required this.type,
     this.thumbnailUrl,
     this.readTime,
@@ -28,6 +26,23 @@ class ItemCard extends StatelessWidget {
 
   bool _isLocalFile(String path) {
     return path.startsWith('/') || path.startsWith('file://');
+  }
+
+  IconData _typeIcon() {
+    switch (type) {
+      case 'image':
+        return CupertinoIcons.photo;
+      case 'video':
+        return CupertinoIcons.play_circle;
+      case 'book':
+        return CupertinoIcons.book;
+      case 'note':
+        return CupertinoIcons.doc_text;
+      default:
+        return _isXSource(url)
+            ? CupertinoIcons.chat_bubble
+            : CupertinoIcons.link;
+    }
   }
 
   String _sourceLabel() {
@@ -61,7 +76,6 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isHigh = priority.toLowerCase() == 'high';
     final metadata = <String>[_sourceLabel()];
     if (date != null && date!.isNotEmpty) metadata.add(date!);
     if (readTime != null && readTime!.isNotEmpty) metadata.add(readTime!);
@@ -73,8 +87,12 @@ class ItemCard extends StatelessWidget {
     Widget neutralThumb() => Container(
       width: 56,
       height: 56,
-      color: context.surfaceElevated,
-      child: Icon(CupertinoIcons.photo, size: 20, color: context.textTertiary),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: context.surfaceElevated,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(_typeIcon(), size: 20, color: context.textTertiary),
     );
 
     return Padding(
@@ -96,31 +114,14 @@ class ItemCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: isHigh
-                                ? context.accentText
-                                : context.textTertiary,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleMedium?.copyWith(height: 1.25),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 7),
                     Text(
@@ -134,8 +135,10 @@ class ItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (hasThumbnail) ...[
-                const SizedBox(width: 12),
+              const SizedBox(width: 12),
+              if (!hasThumbnail)
+                neutralThumb()
+              else
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: isLocalThumbnail
@@ -159,7 +162,6 @@ class ItemCard extends StatelessWidget {
                           errorWidget: (_, __, ___) => neutralThumb(),
                         ),
                 ),
-              ],
             ],
           ),
         ),

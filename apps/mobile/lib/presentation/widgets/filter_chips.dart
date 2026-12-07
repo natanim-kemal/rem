@@ -53,7 +53,9 @@ class FilterChips extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
+                color: isSelected
+                    ? context.surfaceElevated
+                    : Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: Colors.transparent, width: 1),
               ),

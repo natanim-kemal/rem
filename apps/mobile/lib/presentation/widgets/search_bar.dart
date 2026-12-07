@@ -5,32 +5,19 @@ import '../theme/app_theme.dart';
 class SearchBar extends StatefulWidget {
   final String hintText;
   final ValueChanged<String>? onChanged;
-  final TextEditingController? controller;
 
-  const SearchBar({
-    super.key,
-    this.hintText = 'Search...',
-    this.onChanged,
-    this.controller,
-  });
+  const SearchBar({super.key, this.hintText = 'Search...', this.onChanged});
 
   @override
   State<SearchBar> createState() => _SearchBarState();
 }
 
 class _SearchBarState extends State<SearchBar> {
-  late final TextEditingController _controller;
-  bool _ownsController = false;
+  final TextEditingController _controller = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    if (widget.controller != null) {
-      _controller = widget.controller!;
-    } else {
-      _controller = TextEditingController();
-      _ownsController = true;
-    }
     _controller.addListener(_onTextChanged);
   }
 
@@ -38,10 +25,7 @@ class _SearchBarState extends State<SearchBar> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onTextChanged);
-    if (_ownsController) {
-      _controller.dispose();
-    }
+    _controller.dispose();
     super.dispose();
   }
 
@@ -78,16 +62,16 @@ class _SearchBarState extends State<SearchBar> {
             ),
           ),
           if (_controller.text.isNotEmpty)
-            GestureDetector(
-              onTap: _clear,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 0, 14, 0),
-                child: Icon(
-                  CupertinoIcons.xmark_circle_fill,
-                  size: 20,
-                  color: context.textTertiary,
-                ),
+            IconButton(
+              onPressed: _clear,
+              tooltip: 'Clear search',
+              icon: Icon(
+                CupertinoIcons.xmark_circle_fill,
+                size: 20,
+                color: context.textTertiary,
               ),
+              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+              padding: EdgeInsets.zero,
             ),
         ],
       ),
