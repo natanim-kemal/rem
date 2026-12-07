@@ -326,21 +326,28 @@ class _RangeSelector extends StatelessWidget {
         children: _options.map((option) {
           final isSelected = option.$1 == selected;
           return Expanded(
-            child: GestureDetector(
-              onTap: () => onSelected(option.$1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? context.primaryFill : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  option.$2,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            child: Semantics(
+              selected: isSelected,
+              button: true,
+              label: option.$2,
+              child: GestureDetector(
+                onTap: () => onSelected(option.$1),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
                     color: isSelected
-                        ? context.onPrimaryFill
-                        : context.textSecondary,
+                        ? context.primaryFill
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    option.$2,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: isSelected
+                          ? context.onPrimaryFill
+                          : context.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -615,7 +622,9 @@ class _WeekChart extends StatelessWidget {
   }
 
   String _labelFor(DateTime date, int totalDays) {
-    return isMonthly ? _monthLabel(date.month) : _getDayLabel(date, totalDays);
+    if (!isMonthly) return _getDayLabel(date, totalDays);
+    final year = (date.year % 100).toString().padLeft(2, '0');
+    return '${_monthLabel(date.month)} $year';
   }
 
   bool _isCurrent(DateTime date) {
@@ -628,7 +637,7 @@ class _WeekChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxValue = savedByDay.values.fold<int>(1, (a, b) => a > b ? a : b);
     final dayCount = savedByDay.length;
-    final compact = isMonthly || dayCount <= 7;
+    final compact = dayCount <= 7;
 
     if (compact) {
       return SizedBox(
