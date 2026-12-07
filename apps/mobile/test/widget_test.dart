@@ -8,7 +8,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await dotenv.load(fileName: '.env');
+    try {
+      await dotenv.load(fileName: '.env');
+    } catch (_) {
+      await dotenv.load(fileName: 'app.env');
+    }
   });
 
   testWidgets('App smoke test', (WidgetTester tester) async {
