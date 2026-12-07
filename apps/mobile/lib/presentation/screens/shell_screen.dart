@@ -5,6 +5,7 @@ import 'home_screen.dart';
 import 'stats_screen.dart';
 import 'profile_screen.dart';
 import 'chat_sessions_screen.dart';
+import '../theme/app_theme.dart';
 import '../widgets/add_item_sheet.dart';
 
 import '../../core/services/share_service.dart';
@@ -153,7 +154,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     if (_pageController.hasClients) {
       _pageController.animateToPage(
         pageIndex,
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
       );
     }
@@ -165,7 +166,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     ref.listen<bool>(navigateToHomeProvider, (previous, next) {
       if (next) {
         _onNavTap(0);
-        // Consume the signal so it doesn't fire again
         ref.read(navigateToHomeProvider.notifier).consume();
       }
     });
@@ -198,12 +198,11 @@ class _FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const navHeight = 64.0;
-    const bottomMargin = 20.0;
+    const navHeight = 62.0;
+    const bottomMargin = 18.0;
 
     return SizedBox(
-      height: navHeight + bottomMargin,
+      height: navHeight + bottomMargin + 8,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -219,8 +218,12 @@ class _FloatingNavBar extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      theme.colorScheme.surface.withValues(alpha: 0.8),
-                      theme.colorScheme.surface.withValues(alpha: 0.9),
+                      Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0),
+                      Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.85),
                     ],
                   ),
                 ),
@@ -230,62 +233,63 @@ class _FloatingNavBar extends StatelessWidget {
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(36, 0, 36, bottomMargin),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Container(
-                  height: navHeight,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 20,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, bottomMargin),
+              child: Container(
+                height: navHeight,
+                decoration: BoxDecoration(
+                  color: context.surfaceElevated.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: context.divider.withValues(alpha: 0.7),
+                    width: 0.5,
                   ),
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _NavItem(
-                            icon: CupertinoIcons.house,
-                            activeIcon: CupertinoIcons.house_fill,
-                            label: 'Home',
-                            isActive: currentIndex == 0,
-                            onTap: () => onTap(0),
-                          ),
-                          _NavItem(
-                            icon: CupertinoIcons.bubble_left,
-                            activeIcon: CupertinoIcons.bubble_left_fill,
-                            label: 'Chat',
-                            isActive: currentIndex == 1,
-                            onTap: () => onTap(1),
-                          ),
-                          _NavItem(
-                            icon: CupertinoIcons.chart_bar,
-                            activeIcon: CupertinoIcons.chart_bar_fill,
-                            label: 'Stats',
-                            isActive: currentIndex == 2,
-                            onTap: () => onTap(2),
-                          ),
-                          _NavItem(
-                            icon: CupertinoIcons.person,
-                            activeIcon: CupertinoIcons.person_fill,
-                            label: 'Profile',
-                            isActive: currentIndex == 3,
-                            onTap: () => onTap(3),
-                          ),
-                        ],
-                      ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 7,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _NavItem(
+                          icon: CupertinoIcons.house,
+                          activeIcon: CupertinoIcons.house_fill,
+                          label: 'Home',
+                          isActive: currentIndex == 0,
+                          onTap: () => onTap(0),
+                        ),
+                        _NavItem(
+                          icon: CupertinoIcons.bubble_left,
+                          activeIcon: CupertinoIcons.bubble_left_fill,
+                          label: 'Chat',
+                          isActive: currentIndex == 1,
+                          onTap: () => onTap(1),
+                        ),
+                        _NavItem(
+                          icon: CupertinoIcons.chart_bar,
+                          activeIcon: CupertinoIcons.chart_bar_fill,
+                          label: 'Stats',
+                          isActive: currentIndex == 2,
+                          onTap: () => onTap(2),
+                        ),
+                        _NavItem(
+                          icon: CupertinoIcons.person,
+                          activeIcon: CupertinoIcons.person_fill,
+                          label: 'You',
+                          isActive: currentIndex == 3,
+                          onTap: () => onTap(3),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -315,30 +319,39 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = isActive
-        ? theme.colorScheme.primary
-        : theme.colorScheme.onSurfaceVariant;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 52,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(isActive ? activeIcon : icon, size: 22, color: color),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-                color: color,
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: 48,
+          decoration: BoxDecoration(
+            color: isActive ? context.primaryFill : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isActive ? activeIcon : icon,
+                size: 20,
+                color: isActive ? context.onPrimaryFill : context.textSecondary,
               ),
-            ),
-          ],
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  color: isActive
+                      ? context.onPrimaryFill
+                      : context.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

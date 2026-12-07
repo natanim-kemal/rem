@@ -1,8 +1,9 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.gradle.api.tasks.compile.JavaCompile
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("com.google.gms.google-services") version "4.4.4" apply false
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 allprojects {
@@ -14,31 +15,14 @@ allprojects {
 
 subprojects {
     afterEvaluate {
-        tasks.withType(JavaCompile::class.java).configureEach {
-            sourceCompatibility = JavaVersion.VERSION_17.toString()
-            targetCompatibility = JavaVersion.VERSION_17.toString()
+        tasks.withType<JavaCompile>().configureEach {
+            sourceCompatibility = "17"
+            targetCompatibility = "17"
         }
 
         tasks.withType<KotlinCompile>().configureEach {
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_17)
-            }
-        }
-
-        extensions.findByName("android")?.let { androidExt ->
-            @Suppress("UNCHECKED_CAST")
-            (androidExt as? com.android.build.api.dsl.CommonExtension<*, *, *, *, *, *>)?.apply {
-                compileOptions {
-                    sourceCompatibility = JavaVersion.VERSION_17
-                    targetCompatibility = JavaVersion.VERSION_17
-                }
-            }
-        }
-
-        extensions.findByName("kotlin")?.let { kotlinExt ->
-            @Suppress("UNCHECKED_CAST")
-            (kotlinExt as? org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension)?.apply {
-                jvmToolchain(17)
             }
         }
     }

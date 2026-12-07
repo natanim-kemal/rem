@@ -646,8 +646,6 @@ class ProfileScreen extends ConsumerWidget {
           ),
         );
 
-    final gender = ref.watch(profileGenderProvider);
-
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -656,60 +654,6 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox.shrink(),
-                  if (authState.isAuthenticated)
-                    IconButton(
-                      onPressed: () async {
-                        final result = await showCupertinoModalPopup<bool>(
-                          context: context,
-                          builder: (context) => CupertinoActionSheet(
-                            title: const Text(
-                              'Account',
-                              style: TextStyle(fontSize: 15),
-                            ),
-                            message: Text(
-                              'Signed in as ${authState.displayName}',
-                              style: const TextStyle(fontSize: 15),
-                            ),
-                            actions: [
-                              CupertinoActionSheetAction(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text(
-                                  'Manage Account',
-                                  style: TextStyle(fontSize: 15),
-                                ),
-                              ),
-                            ],
-                            cancelButton: CupertinoActionSheetAction(
-                              isDestructiveAction: true,
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text(
-                                'Sign Out',
-                                style: TextStyle(fontSize: 15),
-                              ),
-                            ),
-                          ),
-                        );
-
-                        if (result == true && context.mounted) {
-                          ClerkPage.show(
-                            context,
-                            builder: (context) => ClerkUserProfile(),
-                          );
-                        } else if (result == false && context.mounted) {
-                          clerkAuth.signOut();
-                        }
-                      },
-                      icon: const Icon(
-                        CupertinoIcons.ellipsis_circle,
-                        size: 22,
-                      ),
-                    ),
-                ],
-              ),
               GestureDetector(
                 onTap: () {
                   if (!authState.isAuthenticated) {
@@ -723,29 +667,37 @@ class ProfileScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: context.divider, width: 0.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    border: Border.all(color: context.divider, width: 1),
                   ),
                   child: Row(
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(32),
-                        child: Image.asset(
-                          gender == 'F'
-                              ? 'assets/images/female.png'
-                              : 'assets/images/male.png',
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
+                      Container(
+                        width: 56,
+                        height: 56,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: context.surfaceElevated,
+                          borderRadius: BorderRadius.circular(14),
                         ),
+                        child:
+                            (authState.imageUrl != null &&
+                                authState.imageUrl!.isNotEmpty)
+                            ? Image.network(
+                                authState.imageUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Icon(
+                                  CupertinoIcons.person_crop_circle_fill,
+                                  size: 32,
+                                  color: context.textTertiary,
+                                ),
+                              )
+                            : Icon(
+                                CupertinoIcons.person_crop_circle_fill,
+                                size: 32,
+                                color: context.textTertiary,
+                              ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -754,7 +706,7 @@ class ProfileScreen extends ConsumerWidget {
                               authState.isAuthenticated
                                   ? authState.displayName
                                   : 'Sign in',
-                              style: Theme.of(context).textTheme.headlineSmall,
+                              style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -767,34 +719,80 @@ class ProfileScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: context.divider),
-                        ),
-                        child: DropdownButton<String>(
-                          value: gender,
-                          underline: const SizedBox.shrink(),
-                          dropdownColor: Theme.of(context).colorScheme.surface,
-                          icon: Icon(
-                            CupertinoIcons.chevron_down,
-                            color: context.textTertiary,
-                            size: 14,
-                          ),
-                          onChanged: (value) {
-                            if (value == null) return;
-                            ref
-                                .read(profileGenderProvider.notifier)
-                                .setGender(value);
+                      const SizedBox(width: 8),
+                      if (authState.isAuthenticated)
+                        GestureDetector(
+                          onTap: () async {
+                            final result = await showCupertinoModalPopup<bool>(
+                              context: context,
+                              builder: (context) => CupertinoActionSheet(
+                                title: const Text(
+                                  'Account',
+                                  style: TextStyle(fontSize: 15),
+                                ),
+                                message: Text(
+                                  'Signed in as ${authState.displayName}',
+                                  style: const TextStyle(fontSize: 15),
+                                ),
+                                actions: [
+                                  CupertinoActionSheetAction(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: const Text(
+                                      'Manage Account',
+                                      style: TextStyle(fontSize: 15),
+                                    ),
+                                  ),
+                                ],
+                                cancelButton: CupertinoActionSheetAction(
+                                  isDestructiveAction: true,
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text(
+                                    'Sign Out',
+                                    style: TextStyle(fontSize: 15),
+                                  ),
+                                ),
+                              ),
+                            );
+
+                            if (result == true && context.mounted) {
+                              ClerkPage.show(
+                                context,
+                                builder: (context) => ClerkUserProfile(),
+                              );
+                            } else if (result == false && context.mounted) {
+                              clerkAuth.signOut();
+                            }
                           },
-                          items: const [
-                            DropdownMenuItem(value: 'M', child: Text('M')),
-                            DropdownMenuItem(value: 'F', child: Text('F')),
-                          ],
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.surfaceElevated,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: context.divider),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.ellipsis_circle,
+                                  size: 16,
+                                  color: context.textSecondary,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Account',
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(color: context.primaryFill),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -809,7 +807,7 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Notifications',
                     trailing: CupertinoSwitch(
                       value: preferences.enabled,
-                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      activeTrackColor: context.primaryFill,
                       onChanged: (value) async {
                         if (value) {
                           final granted = await notificationService
@@ -854,7 +852,7 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Dark Mode',
                     trailing: CupertinoSwitch(
                       value: isDarkMode,
-                      activeTrackColor: Theme.of(context).colorScheme.primary,
+                      activeTrackColor: context.primaryFill,
                       onChanged: (value) {
                         themeNotifier.toggleTheme();
                       },
@@ -931,16 +929,14 @@ class ProfileScreen extends ConsumerWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2FBF9A),
-                          borderRadius: BorderRadius.circular(16),
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: context.divider),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Test',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: context.textSecondary),
                         ),
                       ),
                     ),
@@ -1002,51 +998,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 32),
 
-              Center(
-                child: GestureDetector(
-                  onTap: () async {
-                    final uri = Uri.parse('https://t.me/devnatanim');
-                    if (await canLaunchUrl(uri)) {
-                      await launchUrl(
-                        uri,
-                        mode: LaunchMode.externalApplication,
-                      );
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2FBF9A).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFF2FBF9A).withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.telegram,
-                          color: const Color(0xFF2FBF9A),
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          't.me/devnatanim',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: const Color(0xFF2FBF9A),
-                                fontWeight: FontWeight.w500,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              const Center(child: _TelegramPill()),
               const SizedBox(height: 16),
             ],
           ),
@@ -1071,22 +1023,30 @@ class _SettingsSection extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(color: context.textSecondary),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: context.textTertiary,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.divider, width: 1),
           ),
           child: Column(
             children: [
               for (int i = 0; i < children.length; i++) ...[
                 children[i],
                 if (i < children.length - 1)
-                  Divider(height: 1, indent: 52, color: context.divider),
+                  Divider(
+                    height: 1,
+                    indent: 68,
+                    endIndent: 16,
+                    color: context.divider,
+                  ),
               ],
             ],
           ),
@@ -1113,39 +1073,127 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, size: 22),
-      title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
-      trailing:
-          trailing ??
-          (value != null
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      value!,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.textSecondary,
-                      ),
+    final Widget end =
+        trailing ??
+        (value != null
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: context.textSecondary,
                     ),
-                    if (onTap != null) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        CupertinoIcons.chevron_right,
-                        size: 16,
-                        color: context.textTertiary,
-                      ),
-                    ],
+                  ),
+                  if (onTap != null) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      size: 16,
+                      color: context.textTertiary,
+                    ),
                   ],
-                )
-              : onTap != null
-              ? Icon(
-                  CupertinoIcons.chevron_right,
-                  size: 16,
-                  color: context.textTertiary,
-                )
-              : null),
+                ],
+              )
+            : onTap != null
+            ? Icon(
+                CupertinoIcons.chevron_right,
+                size: 16,
+                color: context.textTertiary,
+              )
+            : const SizedBox.shrink());
+
+    return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: context.surfaceElevated,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, size: 20, color: context.primaryFill),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(title, style: Theme.of(context).textTheme.bodyMedium),
+            ),
+            const SizedBox(width: 8),
+            end,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TelegramPill extends StatefulWidget {
+  const _TelegramPill();
+
+  @override
+  State<_TelegramPill> createState() => _TelegramPillState();
+}
+
+class _TelegramPillState extends State<_TelegramPill> {
+  bool _opened = false;
+
+  Future<void> _launch() async {
+    final uri = Uri.parse('https://t.me/devnatanim');
+    if (await canLaunchUrl(uri)) {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched && mounted) setState(() => _opened = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _launch,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: context.surfaceElevated,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: context.divider),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              CupertinoIcons.paperplane,
+              size: 16,
+              color: context.textSecondary,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              't.me/devnatanim',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.primaryFill,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            if (_opened) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: context.accentText,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

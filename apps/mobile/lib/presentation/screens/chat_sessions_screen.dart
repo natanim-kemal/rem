@@ -6,6 +6,7 @@ import '../../data/database/database.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_providers.dart';
 import '../../providers/data_providers.dart';
+import '../theme/app_theme.dart';
 import 'chat_screen.dart';
 
 class ChatSessionsScreen extends ConsumerStatefulWidget {
@@ -93,19 +94,33 @@ class _ChatSessionsScreenState extends ConsumerState<ChatSessionsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
               child: Row(
                 children: [
-                  Text(
-                    'Chat',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Chat',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Your conversations',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: context.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   FilledButton.icon(
                     onPressed: () => _openNewChat(user.id),
-                    icon: const Icon(CupertinoIcons.bubble_left, size: 16),
+                    icon: const Icon(CupertinoIcons.add, size: 18),
                     label: const Text('New Chat'),
                   ),
                 ],
@@ -169,27 +184,38 @@ class _EmptyChatState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              CupertinoIcons.bubble_left,
-              size: 64,
-              color: theme.colorScheme.onSurfaceVariant,
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: context.surfaceElevated,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: context.divider),
+              ),
+              child: Icon(
+                CupertinoIcons.bubble_left,
+                size: 26,
+                color: context.textSecondary,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             Text(
               'Chat with your saved items',
               style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               'Pick an item and ask questions about it',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: context.textSecondary,
               ),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: onNewChat,
-              icon: const Icon(CupertinoIcons.bubble_left, size: 16),
+              icon: const Icon(CupertinoIcons.add, size: 18),
               label: const Text('New Chat'),
             ),
           ],
@@ -218,15 +244,33 @@ class _ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(14),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
           padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.divider),
+          ),
           child: Row(
             children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: context.surfaceElevated,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  CupertinoIcons.bubble_left,
+                  size: 20,
+                  color: context.textSecondary,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,17 +284,31 @@ class _ConversationTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      isFailed && (preview == null || preview!.isEmpty)
-                          ? 'Failed message — tap to retry'
-                          : (preview ?? 'No messages yet'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: isFailed
-                            ? theme.colorScheme.error
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        if (isFailed)
+                          Container(
+                            width: 6,
+                            height: 6,
+                            margin: const EdgeInsets.only(right: 6),
+                            decoration: BoxDecoration(
+                              color: context.textSecondary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        Expanded(
+                          child: Text(
+                            isFailed && (preview == null || preview!.isEmpty)
+                                ? 'Failed message — tap to retry'
+                                : (preview ?? 'No messages yet'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: context.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -259,8 +317,8 @@ class _ConversationTile extends StatelessWidget {
                 PopupMenuButton<String>(
                   icon: Icon(
                     CupertinoIcons.ellipsis,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
+                    size: 20,
+                    color: context.textSecondary,
                   ),
                   onSelected: (value) {
                     if (value == 'delete') onDelete!();
@@ -289,7 +347,7 @@ class _ConversationTile extends StatelessWidget {
                 Icon(
                   CupertinoIcons.chevron_right,
                   size: 16,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: context.textTertiary,
                 ),
             ],
           ),

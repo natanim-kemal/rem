@@ -28,13 +28,9 @@ class AuthScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Spacer(),
-                  _BrandingSection(theme: theme, isDark: isDark),
-                  const SizedBox(height: 32),
                   _AuthCard(theme: theme, isDark: isDark),
                   const SizedBox(height: 32),
                   _FooterSection(theme: theme),
-                  const Spacer(),
                 ],
               ),
             ),
@@ -42,18 +38,6 @@ class AuthScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-class _BrandingSection extends StatelessWidget {
-  const _BrandingSection({required this.theme, required this.isDark});
-
-  final ThemeData theme;
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
   }
 }
 
@@ -67,12 +51,9 @@ class _AuthCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF141414) : Colors.white,
+            color: context.surfaceElevated,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFE8E6E1),
-              width: 0.5,
-            ),
+            border: Border.all(color: context.divider, width: 0.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),

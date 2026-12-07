@@ -21,6 +21,17 @@ class SwipeableItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(onTap: onTap, child: child);
+    return GestureDetector(
+      onTap: onTap,
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity > 80 && currentStatus != 'read') {
+          onStatusChanged('read');
+        } else if (velocity < -80 && currentStatus != 'archived') {
+          onStatusChanged('archived');
+        }
+      },
+      child: child,
+    );
   }
 }

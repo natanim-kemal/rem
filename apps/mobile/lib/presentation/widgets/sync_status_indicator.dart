@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/sync/sync_engine.dart';
 import '../../providers/data_providers.dart';
+import '../theme/app_theme.dart';
 
 class SyncStatusIndicator extends ConsumerWidget {
   const SyncStatusIndicator({super.key});
@@ -16,25 +17,31 @@ class SyncStatusIndicator extends ConsumerWidget {
       initialData: syncEngine.currentStatus,
       builder: (context, snapshot) {
         final status = snapshot.data ?? SyncStatus.idle;
+        final color = switch (status) {
+          SyncStatus.idle => context.accentText,
+          SyncStatus.error => Theme.of(context).colorScheme.error,
+          SyncStatus.syncing || SyncStatus.offline => context.textSecondary,
+        };
 
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: _getBackgroundColor(status).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(20),
+            color: context.surfaceElevated,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: context.divider, width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildIcon(status),
+              _buildStatusIcon(status, color),
               const SizedBox(width: 6),
               Text(
                 _getStatusText(status),
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: _getTextColor(status),
+                  fontWeight: FontWeight.w600,
+                  color: color,
                 ),
               ),
             ],
@@ -44,31 +51,27 @@ class SyncStatusIndicator extends ConsumerWidget {
     );
   }
 
-  Widget _buildIcon(SyncStatus status) {
+  Widget _buildStatusIcon(SyncStatus status, Color color) {
     switch (status) {
       case SyncStatus.syncing:
-        return const SizedBox(
-          width: 12,
-          height: 12,
-          child: CupertinoActivityIndicator(radius: 6),
+        return SizedBox(
+          width: 13,
+          height: 13,
+          child: CupertinoActivityIndicator(radius: 6, color: color),
         );
       case SyncStatus.offline:
-        return Icon(
-          CupertinoIcons.wifi_slash,
-          size: 12,
-          color: _getTextColor(status),
-        );
+        return Icon(CupertinoIcons.wifi_slash, size: 14, color: color);
       case SyncStatus.error:
         return Icon(
           CupertinoIcons.exclamationmark_triangle,
-          size: 12,
-          color: _getTextColor(status),
+          size: 14,
+          color: color,
         );
       case SyncStatus.idle:
-        return Icon(
-          CupertinoIcons.checkmark_circle,
-          size: 12,
-          color: _getTextColor(status),
+        return Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         );
     }
   }
@@ -83,32 +86,6 @@ class SyncStatusIndicator extends ConsumerWidget {
         return 'Sync Error';
       case SyncStatus.idle:
         return 'Synced';
-    }
-  }
-
-  Color _getBackgroundColor(SyncStatus status) {
-    switch (status) {
-      case SyncStatus.syncing:
-        return const Color(0xFF2FBF9A);
-      case SyncStatus.offline:
-        return Colors.orange;
-      case SyncStatus.error:
-        return Colors.red;
-      case SyncStatus.idle:
-        return const Color(0xFF2FBF9A);
-    }
-  }
-
-  Color _getTextColor(SyncStatus status) {
-    switch (status) {
-      case SyncStatus.syncing:
-        return const Color(0xFF1A8A6E);
-      case SyncStatus.offline:
-        return Colors.orange.shade700;
-      case SyncStatus.error:
-        return Colors.red.shade700;
-      case SyncStatus.idle:
-        return const Color(0xFF1A8A6E);
     }
   }
 }

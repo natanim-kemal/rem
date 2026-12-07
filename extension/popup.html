@@ -10,18 +10,33 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0F0F0F;
-      --surface: #141414;
-      --surface-elevated: #1A1A1A;
-      --text-primary: #C8C8C8;
-      --text-secondary: #707070;
-      --text-tertiary: #505050;
-      --divider: #181818;
-      --accent: #2FBF9A;
-      --destructive: #1A8A6E;
-      --priority-high: #1A8A6E;
-      --priority-medium: #2FBF9A;
-      --priority-low: #7DDBC4;
+      --bg: #FFFFFF;
+      --surface: #FAFAF9;
+      --surface-elevated: #F4F4F2;
+      --text-primary: #111111;
+      --text-secondary: #666666;
+      --text-tertiary: #767676;
+      --divider: transparent;
+      --accent: #12836B;
+      --btn-fill: #111111;
+      --btn-text: #FFFFFF;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B0B0B;
+        --surface: #151515;
+        --surface-elevated: #1E1E1E;
+        --text-primary: #F5F5F5;
+        --text-secondary: #9B9B9B;
+        --text-tertiary: #8C8C8C;
+        --divider: transparent;
+        --accent: #2FBF9A;
+        --btn-fill: #F5F5F5;
+        --btn-text: #0B0B0B;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      }
     }
 
     * {
@@ -44,17 +59,18 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .logo {
-      width: 32px;
-      height: 32px;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--surface);
-      border-radius: 8px;
+      background: var(--surface-elevated);
+      border-radius: 14px;
     }
 
     .logo svg {
@@ -64,22 +80,31 @@
     }
 
     .header h1 {
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.3px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
     }
 
     .page-info {
       background: var(--surface);
-      border-radius: 12px;
+      border-radius: 20px;
       padding: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       border: 1px solid var(--divider);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
     }
 
     .page-title {
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 6px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -97,28 +122,76 @@
       font-weight: 400;
     }
 
-    .priority-label {
+    .manual-toggle {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .text-link {
+      display: inline-block;
       font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--divider);
+      background: var(--surface);
+      font-family: inherit;
+    }
+
+    .text-link:hover {
+      color: var(--text-primary);
+      border-color: var(--text-tertiary);
+    }
+
+    .manual-url-section {
+      margin-bottom: 20px;
+    }
+
+    .manual-url-section input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--divider);
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .manual-url-section input:focus {
+      outline: none;
+      border-color: var(--text-secondary);
+    }
+
+    .manual-url-section input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .priority-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
       margin-bottom: 10px;
-      font-weight: 500;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
     }
 
     .priority-selector {
       display: flex;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .priority-btn {
       flex: 1;
-      padding: 10px 8px;
+      min-height: 38px;
+      padding: 8px;
       border: 1px solid var(--divider);
-      border-radius: 8px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       background: var(--surface);
       color: var(--text-secondary);
@@ -145,31 +218,29 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: currentColor;
+      background: var(--text-tertiary);
+      opacity: 0;
+      flex: 0 0 6px;
+    }
+
+    .priority-btn.active .priority-indicator {
+      opacity: 1;
     }
 
     .priority-btn[data-priority="high"].active .priority-indicator {
-      background: var(--priority-high);
-    }
-
-    .priority-btn[data-priority="medium"].active .priority-indicator {
-      background: var(--priority-medium);
-    }
-
-    .priority-btn[data-priority="low"].active .priority-indicator {
-      background: var(--priority-low);
+      background: var(--accent);
     }
 
     .save-btn {
       width: 100%;
-      padding: 14px;
+      min-height: 50px;
       border: none;
-      border-radius: 10px;
+      border-radius: 999px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      background: var(--accent);
-      color: var(--bg);
+      background: var(--btn-fill);
+      color: var(--btn-text);
       transition: all 0.2s ease;
       font-family: inherit;
       display: flex;
@@ -179,12 +250,14 @@
     }
 
     .save-btn:hover {
-      opacity: 0.9;
+      opacity: 0.88;
       transform: translateY(-1px);
+      box-shadow: var(--shadow);
     }
 
     .save-btn:active {
       transform: translateY(0);
+      box-shadow: none;
     }
 
     .save-btn:disabled {
@@ -194,97 +267,72 @@
     }
 
     .save-btn svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .success {
-      text-align: center;
-      padding: 40px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 500px;
-    }
-
-    .success-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface);
-      border-radius: 50%;
-    }
-
-    .success-icon svg {
-      width: 32px;
-      height: 32px;
-      stroke: var(--accent);
-    }
-
-    .success h2 {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .success p {
-      font-size: 14px;
-      color: var(--text-secondary);
+      width: 18px;
+      height: 18px;
     }
 
     .auth-view {
       text-align: center;
-      padding: 30px 20px;
+      padding: 30px 4px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-height: 500px;
     }
 
-    .auth-icon {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 16px;
+    .auth-icon,
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--surface);
-      border-radius: 50%;
+      border: 1px solid var(--divider);
+      border-radius: 20px;
     }
 
-    .auth-icon svg {
-      width: 28px;
-      height: 28px;
+    .auth-icon svg,
+    .success-icon svg {
+      width: 22px;
+      height: 22px;
       stroke: var(--text-secondary);
     }
 
-    .auth-view h2 {
-      font-size: 17px;
-      font-weight: 600;
+    .success-icon svg {
+      stroke: var(--accent);
+    }
+
+    .auth-view h2,
+    .success h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
       margin-bottom: 8px;
     }
 
-    .auth-view p {
+    .auth-view p,
+    .success p {
       font-size: 14px;
       color: var(--text-secondary);
-      margin-bottom: 20px;
       line-height: 1.5;
+    }
+
+    .auth-view .save-btn {
+      margin-top: 24px;
     }
 
     .auth-btn {
       width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
+      min-height: 46px;
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       background: var(--surface);
       color: var(--text-primary);
-      border: 1px solid var(--divider);
       transition: all 0.2s ease;
       font-family: inherit;
     }
@@ -295,8 +343,9 @@
     }
 
     .settings-link {
-      margin-top: 16px;
+      margin-top: 18px;
       font-size: 12px;
+      font-weight: 600;
       color: var(--text-tertiary);
       cursor: pointer;
       text-decoration: underline;
@@ -314,15 +363,16 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .back-btn {
-      width: 32px;
-      height: 32px;
-      border: none;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border: 1px solid var(--divider);
       background: var(--surface);
-      border-radius: 8px;
+      border-radius: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -337,35 +387,36 @@
     }
 
     .back-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
     }
 
     .settings-header h2 {
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
     }
 
     .input-group {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .input-group label {
       display: block;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      font-weight: 500;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
     }
 
     .input-group input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 12px 16px;
       border: 1px solid var(--divider);
-      border-radius: 8px;
-      background: var(--surface);
+      border-radius: 14px;
+      background: var(--surface-elevated);
       color: var(--text-primary);
       font-size: 14px;
       font-family: inherit;
@@ -373,7 +424,7 @@
 
     .input-group input:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--text-secondary);
     }
 
     .input-group input::placeholder {
@@ -394,8 +445,8 @@
     .spinner {
       width: 16px;
       height: 16px;
-      border: 2px solid var(--divider);
-      border-top-color: var(--accent);
+      border: 2px solid var(--surface-elevated);
+      border-top-color: var(--btn-text);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -406,32 +457,47 @@
       }
     }
 
+    .success {
+      text-align: center;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 500px;
+    }
+
     .pairing-instructions {
       text-align: center;
       margin-bottom: 20px;
       font-size: 14px;
       color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .pairing-instructions strong {
+      color: var(--text-primary);
+      font-weight: 600;
     }
 
     .pairing-code {
-      font-family: monospace;
+      font-family: 'DM Sans', monospace;
       font-size: 28px;
       font-weight: 700;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       text-align: center;
       padding: 20px;
       background: var(--surface);
-      border-radius: 12px;
+      border-radius: 20px;
       border: 1px solid var(--divider);
       margin-bottom: 20px;
-      color: var(--accent);
+      color: var(--text-primary);
     }
 
     .pairing-status {
       text-align: center;
       font-size: 14px;
       color: var(--text-secondary);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     #toast {
@@ -442,9 +508,11 @@
       background: var(--surface-elevated);
       color: var(--text-primary);
       padding: 12px 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      font-size: 14px;
+      border-radius: 999px;
+      border: 1px solid var(--divider);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 500;
       z-index: 1000;
       display: none;
       text-align: center;
@@ -467,23 +535,22 @@
   <div id="toast"></div>
   <div id="main-view">
     <div class="header">
-      <img src="icons/icon.png" alt="rem" style="width: 32px; height: 32px; border-radius: 8px;">
+      <img src="icons/icon.png" alt="rem" style="width: 40px; height: 40px; border-radius: 14px;">
       <h1>Save to rem</h1>
     </div>
 
     <div class="page-info">
+      <div class="eyebrow">Current page</div>
       <div id="page-title" class="page-title">Loading...</div>
       <div id="page-url" class="page-url">-</div>
     </div>
 
-    <div id="manual-toggle" style="text-align: center; margin-bottom: 16px;">
-      <span style="font-size: 12px; color: var(--text-tertiary); cursor: pointer; text-decoration: underline;"
-        id="show-manual-input">Add manually</span>
+    <div id="manual-toggle" class="manual-toggle">
+      <button type="button" class="text-link" id="show-manual-input">Add manually</button>
     </div>
 
-    <div id="manual-url-section" class="hidden" style="margin-bottom: 16px;">
-      <input type="text" id="manual-url-input" placeholder="Paste URL here..."
-        style="width: 100%; padding: 12px; border: 1px solid var(--divider); border-radius: 8px; background: var(--surface); color: var(--text-primary); font-size: 14px; font-family: inherit;">
+    <div id="manual-url-section" class="manual-url-section hidden">
+      <input type="text" id="manual-url-input" placeholder="Paste URL here...">
     </div>
 
     <div class="priority-label">Priority</div>
@@ -503,7 +570,7 @@
     </div>
 
     <button id="save-btn" class="save-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
         <polyline points="17 21 17 13 7 13 7 21"></polyline>
@@ -524,7 +591,7 @@
     <h2>Link your Account</h2>
     <p>Open the Rem app on your phone and link this extension to start saving.</p>
 
-    <button id="link-device-btn" class="save-btn" style="margin-top: 20px;">Link Mobile App</button>
+    <button id="link-device-btn" class="save-btn">Link Mobile App</button>
 
     <div class="settings-link" id="open-settings">Configure Extension</div>
   </div>
@@ -551,7 +618,7 @@
 
   <div id="success-view" class="success hidden">
     <div class="success-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
         stroke-linejoin="round">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
@@ -574,7 +641,7 @@
 
     <div class="pairing-instructions">
       <p>Open the Rem app on your phone.</p>
-      <p>Go to <strong>Settings > Link Extension</strong> and enter this code:</p>
+      <p>Go to <strong>Settings &gt; Link Extension</strong> and enter this code:</p>
     </div>
 
     <div id="pairing-code" class="pairing-code">Loading...</div>

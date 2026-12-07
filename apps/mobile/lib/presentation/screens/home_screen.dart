@@ -450,48 +450,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Image.asset(
-                          'assets/images/icon.png',
-                          width: 28,
-                          height: 28,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'rem',
-                          style: Theme.of(context).textTheme.displayMedium,
-                        ),
-                      ],
+                    Image.asset(
+                      'assets/images/rem_logo.png',
+                      width: 30,
+                      height: 30,
                     ),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: _openAddItemSheet,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: context.divider),
-                            ),
-                            child: Icon(
-                              CupertinoIcons.add,
-                              size: 16,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'rem',
+                      style: Theme.of(context).textTheme.displayMedium,
+                    ),
+                    const Spacer(),
+                    const SyncStatusIndicator(),
+                    const SizedBox(width: 10),
+                    GestureDetector(
+                      onTap: _openAddItemSheet,
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(
+                          CupertinoIcons.add,
+                          size: 26,
+                          color: context.primaryFill,
                         ),
-                        const SizedBox(width: 10),
-                        const SyncStatusIndicator(),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -516,19 +500,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         height: 44,
                         decoration: BoxDecoration(
                           color: _selectedStatus != 'All'
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(
-                                  context,
-                                ).colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: context.divider),
+                              ? context.primaryFill
+                              : context.surfaceElevated,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: _selectedStatus != 'All'
+                                ? context.primaryFill
+                                : context.divider,
+                          ),
                         ),
                         child: Icon(
                           CupertinoIcons.slider_horizontal_3,
                           size: 20,
                           color: _selectedStatus != 'All'
-                              ? Colors.white
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                              ? context.onPrimaryFill
+                              : context.textSecondary,
                         ),
                       ),
                     ),
@@ -538,12 +524,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             SliverToBoxAdapter(
               child: FilterChips(
-                filters: const ['All', 'Links', 'Images', 'Videos', 'Books'],
+                filters: const [
+                  'All',
+                  'Links',
+                  'Images',
+                  'Videos',
+                  'Books',
+                  'Notes',
+                ],
                 selected: _selectedFilter,
                 onSelected: _onFilterChanged,
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'LIBRARY',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: context.textTertiary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${paginatedAsync.value?.totalCount ?? _allItems.length}',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: context.textTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             if (_allItems.isEmpty && isLoading)
               const SliverFillRemaining(
                 child: Center(child: CupertinoActivityIndicator()),
@@ -664,7 +680,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               hasSearchOrFilter
                   ? 'Try adjusting your search or filters'
-                  : 'Tap the + button to save your first item',
+                  : 'Tap the + button above, or share a link from any app\nto save your first item',
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(color: context.textSecondary),

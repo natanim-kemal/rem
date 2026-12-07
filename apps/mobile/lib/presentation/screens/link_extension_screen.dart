@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
+import '../theme/app_theme.dart';
 
 class LinkExtensionScreen extends ConsumerStatefulWidget {
   const LinkExtensionScreen({super.key});
@@ -179,54 +180,100 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Link Extension')),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadLinkedDevices,
           child: ListView(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Link New Device',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Enter the code shown on your browser extension to link it to your account.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                'Link your browser',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _codeController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: 'Pairing Code',
-                  hintText: 'XXXX-XXXX',
-                  border: const OutlineInputBorder(),
-                  prefixIcon: const Icon(Icons.link),
+              const SizedBox(height: 8),
+              Text(
+                'Connect the rem browser extension to your account in two short steps.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: context.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 24),
+              _StepCard(
+                number: 1,
+                icon: CupertinoIcons.compass,
+                title: 'Open the extension',
+                body:
+                    'Click the rem icon in your browser and choose "Link Mobile App".',
+              ),
+              const SizedBox(height: 12),
+              _StepCard(
+                number: 2,
+                icon: CupertinoIcons.number,
+                title: 'Enter the pairing code',
+                body:
+                    'Copy the 8-character code from the extension and paste it below.',
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: context.divider),
+                ),
+                child: TextField(
+                  controller: _codeController,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    labelText: 'Pairing Code',
+                    hintText: 'XXXX-XXXX',
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.link),
+                  ),
                 ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 Text(
                   _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
                 ),
               ],
               if (_successMessage != null) ...[
                 const SizedBox(height: 16),
-                Text(
-                  _successMessage!,
-                  style: const TextStyle(color: Colors.green),
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: context.accentText,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _successMessage!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: context.accentText,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: _isLoading ? null : _approvePairing,
                   child: _isLoading
                       ? const CupertinoActivityIndicator()
@@ -235,19 +282,13 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
               ),
               if (_linkedDevices.isNotEmpty) ...[
                 const SizedBox(height: 32),
-                const Divider(),
-                const SizedBox(height: 24),
-                Text(
-                  'Connected Devices',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('Connected Devices', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: context.divider),
                   ),
                   child: Column(
                     children: [
@@ -257,12 +298,12 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.green.withValues(alpha: 0.1),
+                              color: context.surfaceElevated,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
+                            child: Icon(
+                              CupertinoIcons.check_mark_circled,
+                              color: context.accentText,
                               size: 20,
                             ),
                           ),
@@ -277,22 +318,18 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.error.withValues(alpha: 0.1),
+                            color: context.surfaceElevated,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            Icons.delete_outline,
-                            color: Theme.of(context).colorScheme.error,
+                            CupertinoIcons.delete,
+                            color: theme.colorScheme.error,
                             size: 20,
                           ),
                         ),
                         title: Text(
                           'Revoke All Devices',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
+                          style: TextStyle(color: theme.colorScheme.error),
                         ),
                         onTap: _isRevoking ? null : _revokeAllDevices,
                       ),
@@ -303,6 +340,100 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StepCard extends StatelessWidget {
+  final int number;
+  final IconData icon;
+  final String title;
+  final String body;
+
+  const _StepCard({
+    required this.number,
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.divider),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: context.surfaceElevated,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, size: 20, color: context.textSecondary),
+              ),
+              Positioned(
+                right: -4,
+                bottom: -4,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: context.accentText,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: theme.colorScheme.surface,
+                      width: 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      '$number',
+                      style: TextStyle(
+                        color: context.onPrimaryFill,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  body,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
