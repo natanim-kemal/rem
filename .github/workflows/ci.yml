@@ -27,11 +27,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Create dummy .env
+      - name: Create dummy env files
         run: |
-          touch .env
+          touch .env app.env
           echo "CONVEX_URL=https://dummy.convex.cloud" >> .env
           echo "CLERK_PUBLISHABLE_KEY=pk_test_dummy" >> .env
+          echo "CONVEX_URL=https://dummy.convex.cloud" >> app.env
+          echo "CLERK_PUBLISHABLE_KEY=pk_test_dummy" >> app.env
 
       - name: Create Firebase options
         run: |
@@ -191,11 +193,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Create dummy .env
+      - name: Create dummy env files
         run: |
-          touch .env
+          touch .env app.env
           echo "CONVEX_URL=https://dummy.convex.cloud" >> .env
           echo "CLERK_PUBLISHABLE_KEY=pk_test_dummy" >> .env
+          echo "CONVEX_URL=https://dummy.convex.cloud" >> app.env
+          echo "CLERK_PUBLISHABLE_KEY=pk_test_dummy" >> app.env
 
       - name: Create Firebase options
         run: |
