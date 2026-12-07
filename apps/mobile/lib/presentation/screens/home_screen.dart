@@ -466,8 +466,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     const SizedBox(width: 10),
                     GestureDetector(
                       onTap: _openAddItemSheet,
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
                         child: Icon(
                           CupertinoIcons.add,
                           size: 26,
@@ -549,7 +551,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${_allItems.length}',
+                      '${paginatedAsync.value?.totalCount ?? _allItems.length}',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: context.textTertiary,
                       ),
