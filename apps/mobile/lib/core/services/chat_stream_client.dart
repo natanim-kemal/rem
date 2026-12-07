@@ -29,8 +29,11 @@ class ChatStreamClient {
   Future<ChatStreamResult> streamCompletions({
     required String itemId,
     required List<Map<String, String>> history,
+    required String apiKey,
     String? modelId,
     bool webSearch = false,
+    String? searchApiKey,
+    String? searchProvider,
   }) async {
     final token = tokenProvider();
     if (token == null || token.isEmpty) {
@@ -47,8 +50,13 @@ class ChatStreamClient {
       ..body = jsonEncode({
         'itemId': itemId,
         'history': history,
+        'apiKey': apiKey,
         if (modelId != null && modelId.isNotEmpty) 'modelId': modelId,
         'webSearch': webSearch,
+        if (searchApiKey != null && searchApiKey.isNotEmpty)
+          'searchApiKey': searchApiKey,
+        if (searchProvider != null && searchProvider.isNotEmpty)
+          'searchProvider': searchProvider,
       });
 
     final http.StreamedResponse response;
@@ -107,6 +115,12 @@ class ChatStreamClient {
       }
     } catch (_) {}
     switch (statusCode) {
+      case 400:
+        if (serverError != null &&
+            serverError!.toLowerCase().contains('apikey')) {
+          return 'Add your provider API key in chat settings.';
+        }
+        return serverError ?? 'Chat request was rejected.';
       case 401:
         return 'Chat service configuration error. Please try again later.';
       case 429:

@@ -17,7 +17,10 @@ function dedupeByUrl(results: SearchResult[]): SearchResult[] {
   const seen = new Set<string>();
   const out: SearchResult[] = [];
   for (const result of results) {
-    const key = result.url.replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+    const key = result.url
+      .replace(/^https?:\/\//i, "")
+      .replace(/\/+$/, "")
+      .toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(result);
@@ -26,13 +29,10 @@ function dedupeByUrl(results: SearchResult[]): SearchResult[] {
   return out;
 }
 
-type ProviderAdapter = {
-  name: string;
-  key: string | undefined;
-  search: (query: string, apiKey: string) => Promise<SearchResult[]>;
-};
-
-async function tavilySearch(query: string, apiKey: string): Promise<SearchResult[]> {
+async function tavilySearch(
+  query: string,
+  apiKey: string,
+): Promise<SearchResult[]> {
   const response = await fetch("https://api.tavily.com/search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -46,7 +46,9 @@ async function tavilySearch(query: string, apiKey: string): Promise<SearchResult
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`tavily ${response.status}`);
-  const data = (await response.json()) as { results?: Array<{ title?: string; url?: string; content?: string }> };
+  const data = (await response.json()) as {
+    results?: Array<{ title?: string; url?: string; content?: string }>;
+  };
   return (data.results ?? []).map((r) => ({
     title: r.title ?? "",
     url: r.url ?? "",
@@ -54,7 +56,10 @@ async function tavilySearch(query: string, apiKey: string): Promise<SearchResult
   }));
 }
 
-async function serperSearch(query: string, apiKey: string): Promise<SearchResult[]> {
+async function serperSearch(
+  query: string,
+  apiKey: string,
+): Promise<SearchResult[]> {
   const response = await fetch("https://google.serper.dev/search", {
     method: "POST",
     headers: {
@@ -65,7 +70,9 @@ async function serperSearch(query: string, apiKey: string): Promise<SearchResult
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`serper ${response.status}`);
-  const data = (await response.json()) as { organic?: Array<{ title?: string; link?: string; snippet?: string }> };
+  const data = (await response.json()) as {
+    organic?: Array<{ title?: string; link?: string; snippet?: string }>;
+  };
   return (data.organic ?? []).map((r) => ({
     title: r.title ?? "",
     url: r.link ?? "",
@@ -73,7 +80,10 @@ async function serperSearch(query: string, apiKey: string): Promise<SearchResult
   }));
 }
 
-async function exaSearch(query: string, apiKey: string): Promise<SearchResult[]> {
+async function exaSearch(
+  query: string,
+  apiKey: string,
+): Promise<SearchResult[]> {
   const response = await fetch("https://api.exa.ai/search", {
     method: "POST",
     headers: {
@@ -88,7 +98,9 @@ async function exaSearch(query: string, apiKey: string): Promise<SearchResult[]>
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`exa ${response.status}`);
-  const data = (await response.json()) as { results?: Array<{ title?: string; url?: string; text?: string }> };
+  const data = (await response.json()) as {
+    results?: Array<{ title?: string; url?: string; text?: string }>;
+  };
   return (data.results ?? []).map((r) => ({
     title: r.title ?? "",
     url: r.url ?? "",
@@ -96,28 +108,30 @@ async function exaSearch(query: string, apiKey: string): Promise<SearchResult[]>
   }));
 }
 
-const PROVIDERS: ProviderAdapter[] = [
-  { name: "tavily", key: process.env.TAVILY_API_KEY, search: tavilySearch },
-  { name: "serper", key: process.env.SERPER_API_KEY, search: serperSearch },
-  { name: "exa", key: process.env.EXA_API_KEY, search: exaSearch },
-];
+const PROVIDERS: Record<
+  string,
+  (query: string, apiKey: string) => Promise<SearchResult[]>
+> = {
+  tavily: tavilySearch,
+  serper: serperSearch,
+  exa: exaSearch,
+};
 
 export async function searchWeb(
   query: string,
+  provider: string,
+  apiKey: string,
 ): Promise<{ results: SearchResult[]; provider: string } | null> {
-  for (const provider of PROVIDERS) {
-    if (!provider.key) continue;
-    try {
-      const raw = await provider.search(query, provider.key);
-      const results = dedupeByUrl(raw.filter((r) => r.url));
-      if (results.length > 0) {
-        return { results, provider: provider.name };
-      }
-    } catch {
-      continue;
-    }
+  const adapter = PROVIDERS[provider];
+  if (!adapter || !apiKey) return null;
+  try {
+    const raw = await adapter(query, apiKey);
+    const results = dedupeByUrl(raw.filter((r) => r.url));
+    if (results.length === 0) return null;
+    return { results, provider };
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export function formatSearchResults(

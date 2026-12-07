@@ -42,8 +42,11 @@ class ChatService {
     required String conversationId,
     required String itemId,
     required String text,
+    required String apiKey,
     String? modelId,
     bool webSearch = false,
+    String? searchApiKey,
+    String? searchProvider,
   }) async {
     if (isStreaming) return;
     await db.insertMessage(
@@ -59,16 +62,22 @@ class ChatService {
     await _streamAssistantReply(
       conversationId: conversationId,
       itemId: itemId,
+      apiKey: apiKey,
       modelId: modelId,
       webSearch: webSearch,
+      searchApiKey: searchApiKey,
+      searchProvider: searchProvider,
     );
   }
 
   Future<void> retryLast({
     required String conversationId,
     required String itemId,
+    required String apiKey,
     String? modelId,
     bool webSearch = false,
+    String? searchApiKey,
+    String? searchProvider,
   }) async {
     if (isStreaming) return;
     final recent = await db.getLastMessages(conversationId, limit: 10);
@@ -80,8 +89,11 @@ class ChatService {
     await _streamAssistantReply(
       conversationId: conversationId,
       itemId: itemId,
+      apiKey: apiKey,
       modelId: modelId,
       webSearch: webSearch,
+      searchApiKey: searchApiKey,
+      searchProvider: searchProvider,
     );
   }
 
@@ -112,8 +124,11 @@ class ChatService {
   Future<void> _streamAssistantReply({
     required String conversationId,
     required String itemId,
+    required String apiKey,
     String? modelId,
     bool webSearch = false,
+    String? searchApiKey,
+    String? searchProvider,
   }) async {
     final assistantId = const Uuid().v4();
     await db.insertMessage(
@@ -146,8 +161,11 @@ class ChatService {
       result = await streamClient.streamCompletions(
         itemId: itemId,
         history: historyPayload,
+        apiKey: apiKey,
         modelId: modelId,
         webSearch: webSearch,
+        searchApiKey: searchApiKey,
+        searchProvider: searchProvider,
       );
     } catch (_) {
       await _finalize(
