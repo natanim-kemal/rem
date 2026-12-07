@@ -28,6 +28,23 @@ class ItemCard extends StatelessWidget {
     return path.startsWith('/') || path.startsWith('file://');
   }
 
+  IconData _typeIcon() {
+    switch (type) {
+      case 'image':
+        return CupertinoIcons.photo;
+      case 'video':
+        return CupertinoIcons.play_circle;
+      case 'book':
+        return CupertinoIcons.book;
+      case 'note':
+        return CupertinoIcons.doc_text;
+      default:
+        return _isXSource(url)
+            ? CupertinoIcons.chat_bubble
+            : CupertinoIcons.link;
+    }
+  }
+
   String _sourceLabel() {
     if (_isXSource(url)) return 'X';
     final trimmed = url.trim();
@@ -70,8 +87,12 @@ class ItemCard extends StatelessWidget {
     Widget neutralThumb() => Container(
       width: 56,
       height: 56,
-      color: context.surfaceElevated,
-      child: Icon(CupertinoIcons.photo, size: 20, color: context.textTertiary),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: context.surfaceElevated,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(_typeIcon(), size: 20, color: context.textTertiary),
     );
 
     return Padding(
@@ -114,8 +135,10 @@ class ItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (hasThumbnail) ...[
-                const SizedBox(width: 12),
+              const SizedBox(width: 12),
+              if (!hasThumbnail)
+                neutralThumb()
+              else
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
                   child: isLocalThumbnail
@@ -139,7 +162,6 @@ class ItemCard extends StatelessWidget {
                           errorWidget: (_, __, ___) => neutralThumb(),
                         ),
                 ),
-              ],
             ],
           ),
         ),

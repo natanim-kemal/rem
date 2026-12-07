@@ -35,6 +35,7 @@ void showUndoSnackBar(
     context,
     message,
     icon: CupertinoIcons.checkmark_circle_fill,
+    isSuccess: true,
     actionLabel: 'UNDO',
     onAction: onUndo,
     duration: const Duration(seconds: 4),

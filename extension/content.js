@@ -75,6 +75,7 @@
         const notification = document.createElement('div');
         notification.id = 'rem-notification';
         notification.className = type === 'success' ? 'rem-toast rem-toast--success' : 'rem-toast rem-toast--error';
+        notification.setAttribute('role', type === 'success' ? 'status' : 'alert');
 
         notification.style.cssText = `
             position: fixed;
@@ -104,9 +105,9 @@
         notification.appendChild(dot);
         notification.appendChild(label);
 
-        if (!document.getElementById('rem-styles')) {
+        if (!document.getElementById('rem-extension-toast-styles')) {
             const styles = document.createElement('style');
-            styles.id = 'rem-styles';
+            styles.id = 'rem-extension-toast-styles';
             styles.textContent = `
                 #rem-notification {
                     --rem-bg: #F5F5F4;
