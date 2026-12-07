@@ -21,7 +21,7 @@ not implemented.
 
 | Layer | Technology |
 |-------|------------|
-| Mobile | Flutter/Dart 3.14, version `1.3.3+1`, Android only |
+| Mobile | Flutter/Dart 3.14, version `1.4.0+1`, Android only |
 | Local DB | Drift 2.28 + `sqlite3_flutter_libs 0.6.0+eol` (source of truth, FTS5 search) |
 | State | Riverpod 3 — classic `NotifierProvider`/`StreamProvider`/`FutureProvider`, **not** `@riverpod` codegen |
 | Navigation | `PageView` + `PageController` custom bottom bar in `shell_screen.dart`; `go_router` is a declared but unused dependency |
