@@ -259,10 +259,12 @@ class _LinkExtensionScreenState extends ConsumerState<LinkExtensionScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      _successMessage!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: context.accentText,
+                    Expanded(
+                      child: Text(
+                        _successMessage!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: context.accentText,
+                        ),
                       ),
                     ),
                   ],
@@ -371,6 +373,7 @@ class _StepCard extends StatelessWidget {
         children: [
           Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
               Container(
                 width: 40,

@@ -103,11 +103,15 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             children: [
               Icon(CupertinoIcons.tag, size: 14, color: context.textSecondary),
               const SizedBox(width: 6),
-              Text(
-                tag,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: context.textSecondary),
+              Flexible(
+                child: Text(
+                  tag,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: context.textSecondary,
+                  ),
+                ),
               ),
             ],
           ),
@@ -515,7 +519,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: context.textTertiary,
+                      color: context.textSecondary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -1344,37 +1348,26 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
 class _MetaRow extends StatelessWidget {
   final IconData icon;
   final String text;
-  final VoidCallback? onTap;
-  final bool isLink;
 
-  const _MetaRow({
-    required this.icon,
-    required this.text,
-    this.onTap,
-    this.isLink = false,
-  });
+  const _MetaRow({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: context.textTertiary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: isLink ? context.primaryFill : context.textSecondary,
-                decoration: null,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: context.textTertiary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.textSecondary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

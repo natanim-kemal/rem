@@ -1105,6 +1105,7 @@ class _SettingsTile extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
@@ -1144,8 +1145,11 @@ class _TelegramPillState extends State<_TelegramPill> {
   Future<void> _launch() async {
     final uri = Uri.parse('https://t.me/devnatanim');
     if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (mounted) setState(() => _opened = true);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (launched && mounted) setState(() => _opened = true);
     }
   }
 
