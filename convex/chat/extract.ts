@@ -1,7 +1,18 @@
-const MAX_CONTENT_CHARS = 8000;
+import { Readability } from "@mozilla/readability";
+import { parseHTML } from "linkedom";
+
+const MAX_CONTENT_CHARS = 12000;
 
 export function truncateToChars(text: string, max: number): string {
   return text.length <= max ? text : text.slice(0, max);
+}
+
+function normalizeText(text: string): string {
+  return text
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n\s*\n+/g, "\n\n")
+    .trim();
 }
 
 export function extractTextFromHtml(html: string): string {
@@ -34,13 +45,22 @@ export function extractTextFromHtml(html: string): string {
     .replace(/&#x([0-9a-fA-F]+);/g, (_m, c: string) =>
       String.fromCharCode(parseInt(c, 16)),
     )
-    .replace(/\n\s*\n\s*\n+/g, "\n\n")
-    .replace(/[ \t]+/g, " ")
     .replace(/•\s*\n/g, "\n")
-    .replace(/\n\s*•\s*\n/g, "\n")
-    .replace(/^\s*•\s*\n/gm, "")
     .replace(/^\s*•\s*$/gm, "");
-  return text.trim();
+  return normalizeText(text);
+}
+
+export function extractReadableText(html: string): string {
+  try {
+    const { document } = parseHTML(html);
+    const clone = document.cloneNode(true) as Document;
+    const article = new Readability(clone).parse();
+    const readable = normalizeText(article?.textContent ?? "");
+    if (readable.length > 0) return readable;
+  } catch {
+    return extractTextFromHtml(html);
+  }
+  return extractTextFromHtml(html);
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -83,7 +103,7 @@ export async function fetchUrlContent(
       return { error: `HTTP ${response.status}` };
     }
     const html = await response.text();
-    const text = extractTextFromHtml(html);
+    const text = extractReadableText(html);
     if (!text) {
       return { error: "No readable text found" };
     }
