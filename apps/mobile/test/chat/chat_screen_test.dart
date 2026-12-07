@@ -12,6 +12,24 @@ import 'package:rem/presentation/screens/chat_screen.dart';
 import 'package:rem/providers/chat_providers.dart';
 import 'package:rem/providers/data_providers.dart';
 
+class _StubApiKeys extends ApiKeysNotifier {
+  @override
+  Map<String, String> build() => const {'groq': 'key-1'};
+}
+
+final _catalog = ChatModelCatalog(
+  providers: const [ChatProviderInfo(id: 'groq', label: 'Groq')],
+  models: const [
+    ChatModelInfo(
+      id: 'groq:test',
+      label: 'Test',
+      provider: 'groq',
+      tools: true,
+    ),
+  ],
+  defaultModelId: 'groq:test',
+);
+
 void main() {
   Future<AppDatabase> buildDb() async {
     final db = AppDatabase(NativeDatabase.memory());
@@ -59,6 +77,8 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           chatServiceProvider.overrideWithValue(service),
+          chatModelsProvider.overrideWith((ref) async => _catalog),
+          apiKeysProvider.overrideWith(_StubApiKeys.new),
         ],
         child: const MaterialApp(
           home: ChatScreen(item: {'id': 'item_1', 'title': 'Article'}),
@@ -102,6 +122,8 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           chatServiceProvider.overrideWithValue(service),
+          chatModelsProvider.overrideWith((ref) async => _catalog),
+          apiKeysProvider.overrideWith(_StubApiKeys.new),
         ],
         child: const MaterialApp(
           home: ChatScreen(item: {'id': 'item_1', 'title': 'Article'}),
