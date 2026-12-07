@@ -621,7 +621,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           title: item.title,
                           url: item.url ?? 'No URL',
                           type: item.type,
-                          priority: item.priority,
                           thumbnailUrl: item.thumbnailUrl,
                           readTime: item.estimatedReadTime != null
                               ? '${item.estimatedReadTime} min'
