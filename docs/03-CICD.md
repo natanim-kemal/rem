@@ -2,6 +2,12 @@
 
 > Continuous Integration and Deployment workflows for the rem application (Flutter + Convex)
 
+> **Document status — intended pipeline (2026-02-03).** Only three workflows exist:
+> `ci.yml` (Flutter format/analyze/test/coverage, Convex codegen, extension manifest, Snyk, ZAP,
+> **debug** APK), `deploy-convex.yml` and `release-android.yml` (signed APK + zipped extension to a
+> GitHub Release). The iOS build, web build, Vercel deploy, Play Store upload and monolithic CI job
+> graph below are **future plans**. See [CURRENT-STATE.md](CURRENT-STATE.md) §7.
+
 ---
 
 ## 1. Pipeline Overview

@@ -2,6 +2,13 @@
 
 > Code style, testing, and development practices for the rem application (Flutter + Convex)
 
+> **Document status — standards target (2026-02-03).** Style/formatting, naming and git conventions
+> are in force via `analysis_options.yaml` and lefthook. The architecture examples are aspirational:
+> the code uses classic Riverpod (not `@riverpod` codegen), Drift table classes (not freezed models),
+> has no `domain/` or `l10n/` layer, and tests use `mocktail`/`http.testing` (not `mockito`). The 70%
+> coverage target and integration-test example are **future plans**. See
+> [CURRENT-STATE.md](CURRENT-STATE.md) for the actual layout.
+
 ---
 
 ## 1. Flutter/Dart Code Style

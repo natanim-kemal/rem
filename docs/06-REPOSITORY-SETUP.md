@@ -2,6 +2,12 @@
 
 > Step-by-step guide to initialize the rem repository with Flutter + Convex
 
+> **Document status — original bootstrap recipe (2026-02-03).** The repository is already
+> initialized, so this is a historical reference, not current setup instructions. Dependency
+> versions, the folder tree, `app.dart`/`go_router` examples and the "Optional" pre-commit hooks are
+> outdated — hooks are mandatory via lefthook. For current versions, structure and commands see
+> [CURRENT-STATE.md](CURRENT-STATE.md) and the root `AGENTS.md`.
+
 ---
 
 ## 1. Quick Start Checklist

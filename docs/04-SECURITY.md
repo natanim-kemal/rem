@@ -2,6 +2,12 @@
 
 > Security best practices and implementation guidelines for the rem application (Convex + Clerk)
 
+> **Document status — guidelines plus original plan (2026-02-02).** Clerk JWT validation, Convex
+> validators and secure token storage reflect the app. Items marked `planned` (rate limiting), the
+> `go_router` deep-link guard, and the Web/Vercel security headers are **not implemented**. The
+> `GEMINI_API_KEY` example is obsolete — chat provider keys are used instead. OWASP/compliance
+> checkmarks are targets, not audited guarantees. See [CURRENT-STATE.md](CURRENT-STATE.md).
+
 ---
 
 ## 1. Security Principles
