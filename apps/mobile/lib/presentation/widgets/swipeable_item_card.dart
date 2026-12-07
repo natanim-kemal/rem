@@ -25,9 +25,9 @@ class SwipeableItemCard extends StatelessWidget {
       onTap: onTap,
       onHorizontalDragEnd: (details) {
         final velocity = details.primaryVelocity ?? 0;
-        if (velocity > 80) {
+        if (velocity > 80 && currentStatus != 'read') {
           onStatusChanged('read');
-        } else if (velocity < -80) {
+        } else if (velocity < -80 && currentStatus != 'archived') {
           onStatusChanged('archived');
         }
       },
