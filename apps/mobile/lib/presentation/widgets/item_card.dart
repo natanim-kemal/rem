@@ -116,9 +116,10 @@ class ItemCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleMedium?.copyWith(height: 1.25),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        height: 1.25,
+                        fontWeight: FontWeight.w600,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
