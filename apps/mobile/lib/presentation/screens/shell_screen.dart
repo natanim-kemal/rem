@@ -239,10 +239,6 @@ class _FloatingNavBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: context.surfaceElevated.withValues(alpha: 0.96),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: context.divider.withValues(alpha: 0.7),
-                    width: 0.5,
-                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.18),
