@@ -1,5 +1,6 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
+import { api, internal } from "./_generated/api";
 import { chatStream } from "./chat";
 
 const http = httpRouter();
@@ -129,57 +130,13 @@ http.route({
                 }
             }
 
-            const user = await ctx.db
-                .query("users")
-                .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
-                .first();
-
-            if (!user) {
-                const now = Date.now();
-                const userId = await ctx.db.insert("users", {
-                    clerkId: identity.subject,
-                    email: identity.email ?? "",
-                    displayName: identity.name,
-                    avatarUrl: identity.pictureUrl,
-                    isPremium: false,
-                    notificationPreferences: {
-                        enabled: true,
-                        dailyDigestTime: "09:00",
-                        maxPerDay: 3,
-                        quietHoursStart: "22:00",
-                        quietHoursEnd: "08:00",
-                        timezoneOffsetMinutes: 0,
-                    },
-                    createdAt: now,
-                    updatedAt: now,
-                });
-
-                await ctx.db.insert("userStats", {
-                    userId,
-                    itemsSavedTotal: 0,
-                    itemsReadTotal: 0,
-                    itemsSavedThisWeek: 0,
-                    itemsReadThisWeek: 0,
-                    currentStreak: 0,
-                    longestStreak: 0,
-                    updatedAt: now,
-                });
-
-                var newUser = await ctx.db.get(userId);
-                if (!newUser) throw new Error("Failed to create user");
-                var currentUser = newUser;
-            } else {
-                var currentUser = user;
-            }
-
-            const now = Date.now();
+            const userId = await ctx.runMutation(api.users.getOrCreateUser, {});
 
             if (body.url) {
-                const existing = await ctx.db
-                    .query("items")
-                    .withIndex("by_user_status", (q) => q.eq("userId", currentUser._id))
-                    .filter((q) => q.eq(q.field("url"), body.url))
-                    .first();
+                const existing = await ctx.runQuery(
+                    internal.http_internal.findItemByUrl,
+                    { userId, url: body.url }
+                );
 
                 if (existing) {
                     return new Response(
@@ -192,35 +149,19 @@ http.route({
                 }
             }
 
-            const itemId = await ctx.db.insert("items", {
-                userId: currentUser._id,
-                type: body.type,
-                url: body.url,
-                title: body.title,
-                description: body.description,
-                thumbnailUrl: body.thumbnailUrl,
-                priority: body.priority ?? "medium",
-                tags: body.tags ?? [],
-                status: "unread",
-                remindCount: 0,
-                visibility: "private",
-                syncStatus: "synced",
-                createdAt: now,
-                updatedAt: now,
-            });
-
-            const stats = await ctx.db
-                .query("userStats")
-                .withIndex("by_user", (q) => q.eq("userId", currentUser._id))
-                .first();
-
-            if (stats) {
-                await ctx.db.patch(stats._id, {
-                    itemsSavedTotal: stats.itemsSavedTotal + 1,
-                    itemsSavedThisWeek: stats.itemsSavedThisWeek + 1,
-                    updatedAt: now,
-                });
-            }
+            const itemId = await ctx.runMutation(
+                internal.http_internal.createItemForUser,
+                {
+                    userId,
+                    type: body.type,
+                    url: body.url,
+                    title: body.title,
+                    description: body.description,
+                    thumbnailUrl: body.thumbnailUrl,
+                    priority: body.priority ?? "medium",
+                    tags: body.tags ?? [],
+                }
+            );
 
             return new Response(
                 JSON.stringify({
@@ -265,52 +206,16 @@ http.route({
                 });
             }
 
-            const user = await ctx.db
-                .query("users")
-                .withIndex("by_clerk_id", (q) => q.eq("clerkId", identity.subject))
-                .first();
+            const existing = await ctx.runQuery(api.users.getCurrentUser, {});
+            const userId = await ctx.runMutation(api.users.getOrCreateUser, {});
+            const user =
+                existing ?? (await ctx.runQuery(api.users.getCurrentUser, {}));
 
             if (!user) {
-                const now = Date.now();
-                const userId = await ctx.db.insert("users", {
-                    clerkId: identity.subject,
-                    email: identity.email ?? "",
-                    displayName: identity.name,
-                    avatarUrl: identity.pictureUrl,
-                    isPremium: false,
-                    notificationPreferences: {
-                        enabled: true,
-                        dailyDigestTime: "09:00",
-                        maxPerDay: 3,
-                        quietHoursStart: "22:00",
-                        quietHoursEnd: "08:00",
-                        timezoneOffsetMinutes: 0,
-                    },
-                    createdAt: now,
-                    updatedAt: now,
-                });
-
-                await ctx.db.insert("userStats", {
-                    userId,
-                    itemsSavedTotal: 0,
-                    itemsReadTotal: 0,
-                    itemsSavedThisWeek: 0,
-                    itemsReadThisWeek: 0,
-                    currentStreak: 0,
-                    longestStreak: 0,
-                    updatedAt: now,
-                });
-
                 return new Response(
-                    JSON.stringify({
-                        id: userId.toString(),
-                        email: identity.email ?? "",
-                        displayName: identity.name,
-                        isPremium: false,
-                        created: true,
-                    }),
+                    JSON.stringify({ error: "Failed to create user" }),
                     {
-                        status: 200,
+                        status: 500,
                         headers: { "Content-Type": "application/json" },
                     }
                 );
@@ -318,10 +223,11 @@ http.route({
 
             return new Response(
                 JSON.stringify({
-                    id: user._id.toString(),
+                    id: userId.toString(),
                     email: user.email,
                     displayName: user.displayName,
                     isPremium: user.isPremium,
+                    created: existing === null,
                 }),
                 {
                     status: 200,

@@ -455,7 +455,7 @@ export const getNotificationHistory = query({
   },
 });
 
-export const sendNotificationBatch = action({
+export const sendNotificationBatch = internalAction({
   args: { userId: v.id("users"), candidates: v.array(v.any()) },
   handler: async (ctx, args) => {
     const { projectId } = getServiceAccountCredentials();

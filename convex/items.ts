@@ -21,11 +21,10 @@ export const getItems = query({
     let query = ctx.db
       .query("items")
       .withIndex("by_user_status", (q) => {
-        let q2 = q.eq("userId", user._id);
-        if (args.status) {
-          q2 = q2.eq("status", args.status as any);
-        }
-        return q2;
+        const byUser = q.eq("userId", user._id);
+        return args.status
+          ? byUser.eq("status", args.status as any)
+          : byUser;
       })
       .order("desc");
 

@@ -117,7 +117,7 @@ class ChatStreamClient {
     switch (statusCode) {
       case 400:
         if (serverError != null &&
-            serverError!.toLowerCase().contains('apikey')) {
+            serverError.toLowerCase().contains('apikey')) {
           return 'Add your provider API key in chat settings.';
         }
         return serverError ?? 'Chat request was rejected.';
