@@ -105,4 +105,4 @@ rem is designed to feel calm, not cluttered:
 
 rem is built for people who want to consume more intentionally. If that sounds like you, I'd love your feedback. 
 
-natanim.dev
+natanim.com
