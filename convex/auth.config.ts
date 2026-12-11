@@ -5,7 +5,7 @@ export default {
             applicationID: "convex",
         },
         {
-            domain: "https://clerk.rem.natanim.dev",
+            domain: "https://clerk.rem.natanim.com",
             applicationID: "convex",
         },
     ],
